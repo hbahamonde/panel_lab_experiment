@@ -33,7 +33,7 @@ class C(BaseConstants):
     PLAYERS_PER_GROUP = None
     NUM_ROUNDS = 1
 
-    CONSENT_FORM_VERSION = '2026-11-30-v11-en'
+    CONSENT_FORM_VERSION = '2026-11-30-v12-en'
     CONSENT_CHOICES = [[
         'accept',
         'I have read the information above and agree to take part in this study.',
