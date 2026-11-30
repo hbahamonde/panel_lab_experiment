@@ -69,9 +69,10 @@ selects one paying round from each block. Their combined points convert at
 **24 points = €1**.
 
 Use oTree's **`block2_reversal` custom export** for payments. It contains only
-`participant_code` and `total_payment_eur`. The participant shows their code to
-the person making payment. Keep named receipts separate, with no study code
-on the receipt. Export research responses separately.
+`participant_code` and `total_payment_eur`. The researcher pays by MobilePay on
+site right after the session. The participant shows their code and says their
+phone number aloud; do not write the number down. Keep named payment records
+separate, with no study code on them. Export research responses separately.
 
 ## 5. Feedback in the first pretest
 
