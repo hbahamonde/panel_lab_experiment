@@ -1092,17 +1092,15 @@ class FinalQuestions(Page):
         return dict(
             page_title='Loppukysymykset',
             explanation=(
-                'Kaikki palkkiolliset päätökset on tehty. Vastaa seuraaviin kysymyksiin '
-                'kokemastasi tilanteesta.'
+                'Kaikki palkkiolliset päätökset on tehty. Seuraavat kysymykset koskevat '
+                'kokemaasi tilannetta. Jokainen kysymys on vapaaehtoinen, ja voit jatkaa '
+                'vastaamatta siihen.'
             ),
             institution_vote_page=False,
             slider_prefix='constraint_',
-            optional_responses=development_mode(player),
+            # The consent form promises that every post-task question can be skipped.
+            optional_responses=True,
         )
-
-    @staticmethod
-    def error_message(player, values):
-        return require_all(player, values, FinalQuestions.form_fields)
 
 
 class BackgroundQuestions1(Page):
