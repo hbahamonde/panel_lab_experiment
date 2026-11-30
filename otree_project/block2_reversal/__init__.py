@@ -1075,17 +1075,15 @@ class FinalQuestions(Page):
         return dict(
             page_title='Final questions',
             explanation=(
-                'All paid decisions are complete. Please answer the following questions '
-                'about the situation you experienced.'
+                'All paid decisions are complete. The following questions concern the '
+                'situation you experienced. Each question is optional, and you may continue '
+                'without answering it.'
             ),
             institution_vote_page=False,
             slider_prefix='constraint_',
-            optional_responses=development_mode(player),
+            # The consent form promises that every post-task question can be skipped.
+            optional_responses=True,
         )
-
-    @staticmethod
-    def error_message(player, values):
-        return require_all(player, values, FinalQuestions.form_fields)
 
 
 class BackgroundQuestions1(Page):

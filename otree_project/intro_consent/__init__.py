@@ -33,7 +33,7 @@ class C(BaseConstants):
     PLAYERS_PER_GROUP = None
     NUM_ROUNDS = 1
 
-    CONSENT_FORM_VERSION = '2026-10-20-v8'
+    CONSENT_FORM_VERSION = '2026-11-30-v11-en'
     CONSENT_CHOICES = [[
         'accept',
         'I have read the information above and agree to take part in this study.',
@@ -52,7 +52,7 @@ class Player(BasePlayer):
     consent = models.StringField(
         choices=C.CONSENT_CHOICES,
         widget=widgets.RadioSelect,
-        label='Please confirm your participation:',
+        label='Confirm your participation:',
     )
     consent_form_version = models.StringField(blank=True)
     consent_recorded_at = models.FloatField()
