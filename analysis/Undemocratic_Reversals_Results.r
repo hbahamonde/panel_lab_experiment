@@ -2,8 +2,8 @@
 # Analysis for "To Renounce Liberty? A Public-Goods Experiment on (Un)Democratic
 # Reversal". Every number, table and figure in the paper comes from this file.
 #
-#   Rscript analysis/analyze_experiment.R      prints the main results
-#   build_paper.command (double-click)         knits the paper, which sources this file
+#   Rscript analysis/Undemocratic_Reversals_Results.r   prints the main results
+#   build_paper.command (double-click)                  knits the paper, which sources this file
 #
 # Data: data/<date>_<session>/all_apps_wide_<session>.csv, written by
 # end_session.command (restricted; never on GitHub). While data/ has no sessions,

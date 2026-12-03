@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Double-click to rebuild the results paper from every session in data/.
-# knitr runs analysis/analyze_experiment.R inside paper/Undemocratic_Reversals_Results.Rnw,
+# knitr runs analysis/Undemocratic_Reversals_Results.r inside paper/Undemocratic_Reversals_Results.Rnw,
 # then LaTeX builds paper/Undemocratic_Reversals_Results.pdf and opens it.
 # While data/ has no sessions, it uses the simulated sessions in analysis/simulated_data
 # and prints SIMULATED DATA on every page. Force either one from Terminal:

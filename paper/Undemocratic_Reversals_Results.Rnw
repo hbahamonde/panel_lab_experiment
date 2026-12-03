@@ -1,9 +1,9 @@
 <<setup, include=FALSE>>=
-# Every number, table and figure below comes from analysis/analyze_experiment.R.
+# Every number, table and figure below comes from analysis/Undemocratic_Reversals_Results.r.
 knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.path = "figure/",
                       dev = "pdf", fig.align = "center", fig.width = 7, fig.height = 3.1,
                       out.width = "\\linewidth", fig.pos = "H")
-source(here::here("analysis", "analyze_experiment.R"))
+source(here::here("analysis", "Undemocratic_Reversals_Results.r"))
 robust_est <- function(check) robust$estimate[robust$check == check]
 robust_p <- function(check) robust$p.value[robust$check == check]
 date_text <- function(d) trimws(format(d, "%e %B %Y"))
@@ -240,7 +240,7 @@ where $R_i(1)$ and $R_i(0)$ are potential outcomes under recovery and persistenc
 \label{fig:decision-timeline}
 \end{figure}
 
-Treatment was assigned to pools after Block 1. Within each pool size, successive pools filled randomization sets of four with two recovery and two persistence slots in random order, continuing across sessions (\cref{app:randomization}). Inference respects this design in two ways. The primary test is a randomization test of the sharp null of no effect for any eligible citizen: it redraws the pool-level assignment exactly as the software did, including incomplete sets, \Sexpr{fmt(RI_SIMS, 0)} times. The primary estimate is the difference in means among eligible citizens, each weighted equally, with CR2 standard errors clustered by pool and small-sample degrees of freedom; a second specification adds the prespecified indicators for five- and fifteen-person pools.\footnote{Estimation uses the R packages \texttt{estimatr} (CR2 cluster-robust regression and the Lin covariate-adjusted estimator), \texttt{ri2} (randomization inference), \texttt{fixest} (process regressions) and \texttt{modelsummary}. The code is \texttt{analysis/analyze\_experiment.R}.} Secondary analyses weight pools equally, drop five-person pools, adjust for Block-1 measures, and use the share of Block-2 rounds 3--5 ballots for direct implementation and group-level restoration as outcomes. Comparisons between the endogenously chosen rules (H1, H2) are descriptive.
+Treatment was assigned to pools after Block 1. Within each pool size, successive pools filled randomization sets of four with two recovery and two persistence slots in random order, continuing across sessions (\cref{app:randomization}). Inference respects this design in two ways. The primary test is a randomization test of the sharp null of no effect for any eligible citizen: it redraws the pool-level assignment exactly as the software did, including incomplete sets, \Sexpr{fmt(RI_SIMS, 0)} times. The primary estimate is the difference in means among eligible citizens, each weighted equally, with CR2 standard errors clustered by pool and small-sample degrees of freedom; a second specification adds the prespecified indicators for five- and fifteen-person pools.\footnote{Estimation uses the R packages \texttt{estimatr} (CR2 cluster-robust regression and the Lin covariate-adjusted estimator), \texttt{ri2} (randomization inference), \texttt{fixest} (process regressions) and \texttt{modelsummary}. The code is \texttt{analysis/Undemocratic\_Reversals\_Results.r}.} Secondary analyses weight pools equally, drop five-person pools, adjust for Block-1 measures, and use the share of Block-2 rounds 3--5 ballots for direct implementation and group-level restoration as outcomes. Comparisons between the endogenously chosen rules (H1, H2) are descriptive.
 
 % =============================================================================
 \section{Data}\label{sec:data}

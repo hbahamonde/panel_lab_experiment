@@ -20,9 +20,10 @@ double-click `build_all.command` to rebuild every PDF.
 ## Projector welcome
 
 Copy the whole `04_projector/` folder to the supervisor PC and open `tervetuloa.html`
-in Chrome or Edge.
+in Chrome or Edge (on a Mac: right-click the file → Open With → Google Chrome).
 
-- `Space` starts the welcome. Eight slides play in about 2 minutes, each read aloud in Finnish.
+- Click the page once or press `Space`: the welcome starts with sound and moves on by itself. Browsers never play sound before that first click. Eight slides play in about 2 minutes, each read aloud in Finnish.
+- If the sound is blocked, a red note in English appears at the top; click again or press `Space` to replay the slide with sound. No note but still silent: check the computer's volume and speaker output.
 - `O` shows the silent "wait in your seat" slide while people finish.
 - `L` plays "thank you, you may now stand up and go to the payment desk".
 - `F` toggles full screen and `?` lists the keys.

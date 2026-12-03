@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tervetuloa – UTU Choice Lab</title>
 <!--
-  Narrated welcome for the projector. Works offline in any browser (open the file directly).
+  Narrated welcome for the projector. Works offline (open the file directly); Chrome or Edge recommended.
+  Browsers play sound only after one click or key press, so start it with Space or a click.
+  If the sound fails, a red note in English says why.
   Keys (researcher only; nothing is shown to participants unless you press ?):
     Space / click  start the welcome, then pause / resume
     F              full screen on / off
@@ -36,13 +38,17 @@
               background: var(--accent); border-radius: 4px; padding: 1px 6px; margin-right: 10px; text-align: center; }
   .visible { opacity: 1 !important; }
   .gone { opacity: 0 !important; }
+  #sound { display: none; position: fixed; left: 50%; top: 16px; transform: translateX(-50%); max-width: 80vw;
+           background: #b00020; color: #fff; font-size: 18px; line-height: 1.4; padding: 10px 16px;
+           border-radius: 6px; pointer-events: none; text-align: center; }
   #missing { display: none; position: fixed; inset: 0; padding: 40px; background: #fff; color: #263746; font-size: 20px; }
 </style>
 </head>
 <body>
 <div id="stage"><img id="slide" alt=""></div>
-<div id="hint">Välilyönti = aloita &nbsp;·&nbsp; ? = näppäimet</div>
+<div id="hint">Click or Space = start with sound &nbsp;·&nbsp; ? = keys</div>
 <div id="status"></div>
+<div id="sound"></div>
 <div id="help">
   <div><kbd>Space</kbd>start welcome · pause / resume</div>
   <div><kbd>F</kbd>full screen</div>
@@ -82,6 +88,12 @@
   let started = false;
   let advanceTimer = null;
   let statusTimer = null;
+  let soundBlocked = false; // the browser refused to play sound without a click
+  let playToken = 0;        // ignores results of plays that a newer slide replaced
+  const soundBox = document.getElementById('sound');
+
+  function warnSound(message) { soundBox.textContent = message; soundBox.style.display = 'block'; }
+  function clearSoundWarning() { soundBox.style.display = 'none'; }
 
   // Preload images and audio so nothing stalls on the projector.
   slides.forEach(s => {
@@ -122,10 +134,23 @@
     if (s.audio) {
       audio.src = s.audio;
       audio.currentTime = 0;
-      audio.play().catch(() => {
-        // Sound blocked or file missing: keep going on a reading-time estimate.
-        flash('Ääni ei toimi – jatketaan ilman ääntä');
-        scheduleAdvance(Math.max(5000, (s.text || '').length * 70));
+      const token = ++playToken;
+      audio.play().then(() => {
+        soundBlocked = false;
+        clearSoundWarning();
+      }).catch(err => {
+        if (token !== playToken || err.name === 'AbortError') return; // replaced by a newer slide
+        if (err.name === 'NotAllowedError') {
+          // The browser wants a click first: stop here and let the next click or Space replay this slide.
+          playing = false;
+          soundBlocked = true;
+          warnSound('No sound: the browser blocked it. Click the page or press Space to play with sound.');
+        } else {
+          // File missing or unsupported: keep going on a reading-time estimate.
+          warnSound('No sound: the audio file did not play. Continuing without sound. ' +
+                    'Use Chrome or Edge, and keep the audio folder next to this file.');
+          scheduleAdvance(Math.max(5000, (s.text || '').length * 70));
+        }
       });
     } else {
       scheduleAdvance(6000);
@@ -146,14 +171,15 @@
 
   function togglePause() {
     if (!started) { startWelcome(); return; }
+    if (soundBlocked) { soundBlocked = false; playing = true; show(index, true); return; }
     if (playing) {
       playing = false;
       clearAdvance();
       audio.pause();
-      flash('Tauko');
+      flash('Paused');
     } else {
       playing = true;
-      flash('Jatketaan');
+      flash('Resumed');
       if (slides[index].audio && audio.src && !audio.ended && audio.currentTime > 0) {
         audio.play().catch(() => scheduleAdvance(PAUSE_AFTER_AUDIO_MS));
       } else {
@@ -164,7 +190,7 @@
 
   function toggleFullscreen() {
     if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen().catch(() => flash('Koko näyttö: paina F11'));
+    else document.documentElement.requestFullscreen().catch(() => flash('Full screen: press F11'));
   }
 
   document.addEventListener('keydown', e => {
@@ -175,8 +201,8 @@
     else if (key === 'ArrowLeft' || key === 'PageUp') { show(index - 1, playing); }
     else if (key === 'o' || key === 'O') { started = true; playing = false; hint.classList.add('gone'); show(firstOf('wait'), false); }
     else if (key === 'l' || key === 'L') { started = true; playing = true; hint.classList.add('gone'); show(firstOf('leave'), true); }
-    else if (key === 'm' || key === 'M') { audio.muted = !audio.muted; flash(audio.muted ? 'Ääni pois' : 'Ääni päällä'); }
-    else if (key === 'Home') { playing = false; started = false; hint.classList.remove('gone'); show(0, false); }
+    else if (key === 'm' || key === 'M') { audio.muted = !audio.muted; flash(audio.muted ? 'Sound off' : 'Sound on'); }
+    else if (key === 'Home') { playing = false; started = false; soundBlocked = false; clearSoundWarning(); hint.classList.remove('gone'); show(0, false); }
     else if (key === '?' || key === '/' || key === 'h' || key === 'H') { help.classList.toggle('visible'); }
   });
 

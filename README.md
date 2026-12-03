@@ -141,7 +141,7 @@ Delete the payment list after reconciliation.
 
 Double-click `build_paper.command` to rebuild
 `paper/Undemocratic_Reversals_Results.pdf` from every session in `data/`. knitr
-runs `analysis/analyze_experiment.R` inside
+runs `analysis/Undemocratic_Reversals_Results.r` inside
 `paper/Undemocratic_Reversals_Results.Rnw`, so every number, table and figure in
 the paper comes from the data. The analysis uses standard R packages
 (`estimatr`, `ri2`, `fixest`, `modelsummary`, `ggplot2`); the build installs any

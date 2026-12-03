@@ -2,7 +2,7 @@
 
 ## Analysis of collected data
 
-`analyze_experiment.R` reads every `data/<date>_<session>/all_apps_wide_<session>.csv`
+`Undemocratic_Reversals_Results.r` reads every `data/<date>_<session>/all_apps_wide_<session>.csv`
 written by `end_session.command` and computes the quantities of interest in the
 research plan:
 
@@ -15,7 +15,7 @@ research plan:
 - the process analyses for H1 and H2 (`fixest`), balance, manipulation checks and
   payments.
 
-`Rscript analysis/analyze_experiment.R` prints the headline results.
+`Rscript analysis/Undemocratic_Reversals_Results.r` prints the headline results.
 `build_paper.command` in the repository root knits it into
 `paper/Undemocratic_Reversals_Results.Rnw`. `RI_SIMS` (default 5,000) sets the number
 of randomization draws.
