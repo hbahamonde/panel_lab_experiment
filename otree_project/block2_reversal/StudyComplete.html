@@ -1,6 +1,28 @@
 {{ block title }}Tutkimus on päättynyt{{ endblock }}
 
+{{ block styles }}
+<style>
+    .payment-card { border: 3px solid #005f86; border-radius: 10px; padding: 1.2rem 1rem; margin-bottom: 1rem; text-align: center; background: #eaf3f7; }
+    .payment-label { font-size: 1rem; color: #263746; margin-top: 0.4rem; }
+    .payment-code { font-family: Consolas, "Cascadia Mono", "Courier New", ui-monospace, monospace; font-size: 3.4rem; font-weight: 700;
+                    letter-spacing: 0.25em; text-transform: uppercase; color: #005f86; line-height: 1.2; }
+    .payment-total { font-size: 2.2rem; font-weight: 700; color: #263746; }
+</style>
+{{ endblock }}
+
 {{ block content }}
+<div class="payment-card">
+    <div class="payment-label">Maksukoodisi</div>
+    <div class="payment-code">{{ participant_code }}</div>
+    <div class="payment-label">Palkkiosi yhteensä</div>
+    <div class="payment-total">{{ total_payment }}</div>
+</div>
+
+<div class="alert alert-warning">
+    <p><strong>Kirjoita maksukoodi numerolappusi taakse tai ota tästä näytöstä kuva puhelimellasi.</strong></p>
+    <p class="mb-0">Pysy sen jälkeen hiljaa paikallasi. Tutkija näkee, kun olet valmis, ja kertoo, milloin voitte nousta. Älä sulje tätä ikkunaa.</p>
+</div>
+
 <p>Kiitos. Kaikki viisitoista kierrosta ja vastauksesi on tallennettu.</p>
 
 <table class="table table-bordered">
@@ -17,8 +39,7 @@
 <p>Koepisteesi muutetaan rahaksi ohjeissa ilmoitetulla kertoimella, ja summa lisätään kiinteään osallistumispalkkioon.</p>
 
 <h4>Palkkion saaminen</h4>
-<p>Palkkio maksetaan MobilePaylla paikan päällä. Näytä tämä maksukoodi maksun suorittavalle tutkijalle ja kerro hänelle puhelinnumerosi suullisesti:</p>
-<div class="alert alert-light border text-center"><strong>{{ participant_code }}</strong></div>
+<p>Palkkio maksetaan MobilePaylla paikan päällä. Kun tutkija pyytää, mene ulos maksupisteelle numerolappu tai kuva mukanasi. Näytä yllä oleva maksukoodi maksun suorittavalle tutkijalle ja kerro hänelle puhelinnumerosi suullisesti.</p>
 <p class="small text-muted">Maksuluettelossa on vain tämä koodi ja maksettava summa. Puhelinnumeroasi ei kirjata ylös. Mahdollinen nimellinen maksutieto säilytetään erillään, eikä siihen merkitä tätä koodia.</p>
 
 <h4>Jälkiselvitys</h4>
@@ -32,5 +53,5 @@
 
 <p><strong>Pyydämme, ettet kerro tutkimuksen tarkoituksesta tai tehtävän sisällöstä muille ennen kuin aineistonkeruu on päättynyt.</strong> Myöhemmin osallistuvat voivat olla tuttaviasi, ja ennakkotieto voisi vaikuttaa heidän päätöksiinsä.</p>
 
-<p>Voit nyt sulkea tämän ikkunan.</p>
+<p><strong>Odota paikallasi, kunnes tutkija kertoo, että voitte nousta. Älä sulje tätä ikkunaa.</strong></p>
 {{ endblock }}

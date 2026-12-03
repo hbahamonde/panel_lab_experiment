@@ -1,0 +1,126 @@
+% Projector slides (Finnish), 16:9.
+% Slides 1-8 = welcome (narrated, auto-play in tervetuloa.html)
+% Slide 9    = "wait in your seat" (silent, key O in the player)
+% Slide 10   = "you may now stand up" (narrated, key L in the player)
+% The spoken text for each slide is in narration_fi.txt. Rebuild everything with build_welcome.command.
+\documentclass[aspectratio=169,14pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[finnish]{babel}
+\usepackage[scaled=1]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{fontawesome5}
+\graphicspath{{../shared/}}
+
+\definecolor{UTUBlue}{HTML}{005F86}
+\definecolor{UTULight}{HTML}{EAF3F7}
+\definecolor{UTUDark}{HTML}{263746}
+\definecolor{AlertRed}{HTML}{A8322D}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=UTUDark}
+\setbeamercolor{frametitle}{fg=UTUBlue}
+\setbeamerfont{frametitle}{size=\LARGE,series=\bfseries}
+\setbeamertemplate{frametitle}{\vspace*{1mm}\insertframetitle\par}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=7mm,dp=0mm]{}%
+    \hspace*{6mm}\raisebox{1.6mm}{\includegraphics[height=6mm]{utu_logo.pdf}}%
+    \hfill\raisebox{3mm}{\scriptsize\color{gray}UTU Choice Lab}\hspace*{6mm}%
+  \end{beamercolorbox}}
+
+% A rule with an icon in a fixed-width column.
+\newcommand{\rulerow}[2]{%
+  \par\noindent\makebox[14mm][c]{\color{UTUBlue}\LARGE #1}\parbox[t]{\dimexpr\linewidth-16mm}{\raggedright\large #2}\par\vspace{2mm}}
+
+\begin{document}
+
+% 1 ---------------------------------------------------------------------
+\begin{frame}[plain]
+  \vfill
+  \centering
+  \includegraphics[height=17mm]{utu_logo.pdf}\par\vspace{8mm}
+  {\Huge\bfseries\color{UTUBlue} Tervetuloa!\par}\vspace{3mm}
+  {\Large UTU Choice Lab -päätöksentekolaboratorio\par}\vspace{6mm}
+  {\normalsize Istu lapussasi olevan numeron mukaiselle paikalle.\par}
+  \vfill
+\end{frame}
+
+% 2 ---------------------------------------------------------------------
+\begin{frame}{Laboratorion säännöt}
+  \rulerow{\faCommentSlash}{Älä puhu muiden osallistujien kanssa.}
+  \rulerow{\faMobile*}{Laita puhelin äänettömälle ja laukkuun.}
+  \rulerow{\faWindowRestore}{Älä avaa muita ohjelmia tai välilehtiä.}
+  \rulerow{\faTimesCircle}{Älä sulje selainikkunaa.}
+\end{frame}
+
+% 3 ---------------------------------------------------------------------
+\begin{frame}{Kysymykset}
+  \rulerow{\faHandPaper}{Jos tarvitset apua, \textbf{nosta kätesi}. Tutkija tulee luoksesi.}
+  \rulerow{\faLanguage}{Tutkija puhuu \textbf{englantia}.}
+  \rulerow{\faInfoCircle}{Tutkija auttaa käytännön asioissa, mutta ei neuvo, mitä päätät.}
+\end{frame}
+
+% 4 ---------------------------------------------------------------------
+\begin{frame}{Näin tutkimus etenee}
+  \rulerow{\faDesktop}{Kaikki ohjeet ovat näytölläsi suomeksi. Lue ne huolellisesti.}
+  \rulerow{\faUserSecret}{Teet päätöksesi itsenäisesti ja nimettömästi.}
+  \rulerow{\faHourglassHalf}{Välillä odotat, että muut ehtivät valmiiksi. Se on normaalia.}
+  \rulerow{\faClock}{Tutkimus kestää noin 60 minuuttia.}
+\end{frame}
+
+% 5 ---------------------------------------------------------------------
+\begin{frame}{Palkkio}
+  \vspace{4mm}
+  \centering
+  {\Huge\bfseries 10\,€ \;+\; enintään 5\,€\par}\vspace{3mm}
+  {\normalsize osallistumisesta \hspace{30mm} päätöstesi perusteella\par}\vspace{12mm}
+  {\Large\color{UTUBlue}\faMobile*\; Maksetaan \textbf{MobilePaylla} heti tutkimuksen jälkeen.\par}
+\end{frame}
+
+% 6 ---------------------------------------------------------------------
+\begin{frame}{Kun olet valmis}
+  \rulerow{\faReceipt}{Viimeisellä sivulla näet palkkiosi ja \textbf{maksukoodisi}.}
+  \rulerow{\faPen}{Kirjoita koodi numerolappusi taakse \textbf{tai} ota näytöstä kuva.}
+  \rulerow{\faChair}{Pysy paikallasi, kunnes kaikki ovat valmiita. Tutkija näkee, kun olet valmis.}
+  \rulerow{\faWalking}{Tutkija kertoo, milloin voitte nousta.}
+\end{frame}
+
+% 7 ---------------------------------------------------------------------
+\begin{frame}{Maksupiste}
+  \rulerow{\faDoorOpen}{Mene ulos maksupisteelle numerolappu mukanasi.}
+  \rulerow{\faQrcode}{Näytä maksukoodisi ja kerro puhelinnumerosi hiljaa.}
+  \rulerow{\faLock}{Puhelinnumeroasi ei kirjata ylös.}
+  \rulerow{\faCommentDots}{Älä kerro tutkimuksen sisällöstä muille ennen kuin aineistonkeruu on päättynyt.}
+\end{frame}
+
+% 8 ---------------------------------------------------------------------
+\begin{frame}[plain]
+  \vfill
+  \centering
+  {\Huge\bfseries\color{UTUBlue} Aloitetaan!\par}\vspace{8mm}
+  {\Large Tutkimus alkaa pian näytölläsi.\par}\vspace{3mm}
+  {\normalsize Lue ensin tiedot tutkimuksesta ja vastaa suostumuskysymykseen.\par}\vspace{10mm}
+  \includegraphics[height=12mm]{utu_logo.pdf}
+  \vfill
+\end{frame}
+
+% 9 (silent, shown while people finish) ---------------------------------
+\begin{frame}{Kun näet viimeisen sivun}
+  \rulerow{\faPen}{Kirjoita \textbf{maksukoodi} lappuusi tai ota näytöstä kuva.}
+  \rulerow{\faChair}{Pysy paikallasi ja ole hiljaa.}
+  \rulerow{\faWalking}{Tutkija kertoo, milloin voitte nousta.}
+\end{frame}
+
+% 10 (narrated, when everybody is done) ---------------------------------
+\begin{frame}[plain]
+  \vfill
+  \centering
+  {\Huge\bfseries\color{UTUBlue} Kiitos osallistumisesta!\par}\vspace{8mm}
+  {\Large Voitte nyt nousta ja mennä ulos \textbf{maksupisteelle}.\par}\vspace{3mm}
+  {\normalsize Ota mukaan numerolappu tai kuva maksukoodista.\par}\vspace{10mm}
+  \includegraphics[height=12mm]{utu_logo.pdf}
+  \vfill
+\end{frame}
+
+\end{document}

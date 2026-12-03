@@ -1,0 +1,28 @@
+% Optional desk tent cards, one per computer (25 pages, A4 landscape).
+% Fold each page along the middle line; the number then reads from the door and from the seat.
+% Skip this file if the lab's computers already carry visible seat numbers that match the slips.
+\documentclass{article}
+\input{../shared/utu_lab.tex}
+\usepackage[a4paper,landscape,margin=0mm]{geometry}
+\pagestyle{empty}
+
+\newcommand{\half}[1]{%
+  \begin{tikzpicture}
+    \path[use as bounding box] (0,0) rectangle (281mm,-99mm);
+    \node[anchor=north west] at (0,0) {\UTULogo[10mm]};
+    \node[anchor=north east,font=\large\color{UTUDark}] at (281mm,-2mm) {\LabName};
+    \node[UTUDark] at (140.5mm,-50mm) {\resizebox{!}{66mm}{\fontseries{bc}\selectfont #1}};
+    \node[font=\Large\color{UTUBlue}] at (140.5mm,-93mm) {Istumapaikka #1};
+  \end{tikzpicture}}
+
+\begin{document}
+\foreach \n in {1,...,25} {%
+  \begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)}]
+    \draw[dashed,gray] (0,105mm) -- (297mm,105mm);
+    \node[font=\scriptsize\color{gray},anchor=west] at (4mm,107mm) {Taita tästä};
+    \node[rotate=180,anchor=center] at (148.5mm,157.5mm) {\half{\n}};
+    \node[anchor=center] at (148.5mm,52.5mm) {\half{\n}};
+  \end{tikzpicture}
+  \null\clearpage
+}
+\end{document}

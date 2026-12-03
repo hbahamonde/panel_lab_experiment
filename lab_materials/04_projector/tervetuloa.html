@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tervetuloa – UTU Choice Lab</title>
+<!--
+  Narrated welcome for the projector. Works offline in any browser (open the file directly).
+  Keys (researcher only; nothing is shown to participants unless you press ?):
+    Space / click  start the welcome, then pause / resume
+    F              full screen on / off
+    O              "wait in your seat" slide (silent), while people finish
+    L              "you may now stand up" slide, with narration
+    Right / Left   next / previous slide
+    M              sound on / off
+    Home           back to the first slide, stopped
+    ?              show / hide this key list
+  Rebuild slides and audio with build_welcome.command (macOS).
+-->
+<style>
+  :root { --bg: #000; --fg: #f3f5f6; --accent: #005f86; }
+  html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); cursor: default; }
+  body.hide-cursor { cursor: none; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  #slide { max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; object-fit: contain; background: #fff; }
+  #hint, #help, #status {
+    position: fixed; font-size: 14px; line-height: 1.5; border-radius: 6px;
+    background: rgba(38, 55, 70, 0.92); color: var(--fg); padding: 8px 12px;
+    transition: opacity 0.6s ease; pointer-events: none;
+  }
+  #hint { right: 16px; bottom: 16px; opacity: 0.85; }
+  #status { left: 16px; bottom: 16px; opacity: 0; }
+  #help { left: 50%; top: 50%; transform: translate(-50%, -50%); opacity: 0; font-size: 16px; padding: 18px 24px; }
+  #help kbd { display: inline-block; min-width: 3.2em; font: 600 14px ui-monospace, monospace;
+              background: var(--accent); border-radius: 4px; padding: 1px 6px; margin-right: 10px; text-align: center; }
+  .visible { opacity: 1 !important; }
+  .gone { opacity: 0 !important; }
+  #missing { display: none; position: fixed; inset: 0; padding: 40px; background: #fff; color: #263746; font-size: 20px; }
+</style>
+</head>
+<body>
+<div id="stage"><img id="slide" alt=""></div>
+<div id="hint">Välilyönti = aloita &nbsp;·&nbsp; ? = näppäimet</div>
+<div id="status"></div>
+<div id="help">
+  <div><kbd>Space</kbd>start welcome · pause / resume</div>
+  <div><kbd>F</kbd>full screen</div>
+  <div><kbd>O</kbd>“wait in your seat” slide (silent)</div>
+  <div><kbd>L</kbd>“you may stand up” slide (spoken)</div>
+  <div><kbd>→ ←</kbd>next / previous slide</div>
+  <div><kbd>M</kbd>sound on / off</div>
+  <div><kbd>Home</kbd>back to start</div>
+  <div><kbd>?</kbd>hide this list</div>
+</div>
+<div id="missing">
+  <p><strong>player_data.js puuttuu.</strong></p>
+  <p>Keep tervetuloa.html, player_data.js and the slides/ and audio/ folders together,
+     or run build_welcome.command on a Mac to create them.</p>
+</div>
+
+<script src="player_data.js"></script>
+<script>
+(function () {
+  'use strict';
+  const slides = window.WELCOME_SLIDES;
+  if (!Array.isArray(slides) || slides.length === 0) {
+    document.getElementById('missing').style.display = 'block';
+    return;
+  }
+
+  const img = document.getElementById('slide');
+  const hint = document.getElementById('hint');
+  const help = document.getElementById('help');
+  const statusBox = document.getElementById('status');
+  const audio = new Audio();
+  audio.preload = 'auto';
+
+  const PAUSE_AFTER_AUDIO_MS = 1400;
+  let index = 0;          // current slide (0-based)
+  let playing = false;    // auto-advance active
+  let started = false;
+  let advanceTimer = null;
+  let statusTimer = null;
+
+  // Preload images and audio so nothing stalls on the projector.
+  slides.forEach(s => {
+    const i = new Image(); i.src = s.image;
+    if (s.audio) { const a = new Audio(); a.preload = 'auto'; a.src = s.audio; }
+  });
+
+  function flash(message) {
+    statusBox.textContent = message;
+    statusBox.classList.add('visible');
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => statusBox.classList.remove('visible'), 1800);
+  }
+
+  function clearAdvance() { clearTimeout(advanceTimer); advanceTimer = null; }
+
+  function nextInGroup(i) {
+    const n = i + 1;
+    return n < slides.length && slides[n].group === slides[i].group ? n : -1;
+  }
+
+  function scheduleAdvance(ms) {
+    clearAdvance();
+    advanceTimer = setTimeout(() => {
+      const n = nextInGroup(index);
+      if (n >= 0 && playing) show(n, true); else playing = false;
+    }, ms);
+  }
+
+  function show(i, speak) {
+    clearAdvance();
+    audio.pause();
+    index = Math.max(0, Math.min(slides.length - 1, i));
+    const s = slides[index];
+    img.src = s.image;
+    img.alt = s.text || '';
+    if (!speak) return;
+    if (s.audio) {
+      audio.src = s.audio;
+      audio.currentTime = 0;
+      audio.play().catch(() => {
+        // Sound blocked or file missing: keep going on a reading-time estimate.
+        flash('Ääni ei toimi – jatketaan ilman ääntä');
+        scheduleAdvance(Math.max(5000, (s.text || '').length * 70));
+      });
+    } else {
+      scheduleAdvance(6000);
+    }
+  }
+
+  audio.addEventListener('ended', () => { if (playing) scheduleAdvance(PAUSE_AFTER_AUDIO_MS); });
+  audio.addEventListener('error', () => { if (playing) scheduleAdvance(5000); });
+
+  function firstOf(group) { return slides.findIndex(s => s.group === group); }
+
+  function startWelcome() {
+    started = true;
+    playing = true;
+    hint.classList.add('gone');
+    show(firstOf('welcome'), true);
+  }
+
+  function togglePause() {
+    if (!started) { startWelcome(); return; }
+    if (playing) {
+      playing = false;
+      clearAdvance();
+      audio.pause();
+      flash('Tauko');
+    } else {
+      playing = true;
+      flash('Jatketaan');
+      if (slides[index].audio && audio.src && !audio.ended && audio.currentTime > 0) {
+        audio.play().catch(() => scheduleAdvance(PAUSE_AFTER_AUDIO_MS));
+      } else {
+        scheduleAdvance(PAUSE_AFTER_AUDIO_MS);
+      }
+    }
+  }
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(() => flash('Koko näyttö: paina F11'));
+  }
+
+  document.addEventListener('keydown', e => {
+    const key = e.key;
+    if (key === ' ' || key === 'Enter') { e.preventDefault(); togglePause(); }
+    else if (key === 'f' || key === 'F') toggleFullscreen();
+    else if (key === 'ArrowRight' || key === 'PageDown') { started = true; hint.classList.add('gone'); show(index + 1, playing); }
+    else if (key === 'ArrowLeft' || key === 'PageUp') { show(index - 1, playing); }
+    else if (key === 'o' || key === 'O') { started = true; playing = false; hint.classList.add('gone'); show(firstOf('wait'), false); }
+    else if (key === 'l' || key === 'L') { started = true; playing = true; hint.classList.add('gone'); show(firstOf('leave'), true); }
+    else if (key === 'm' || key === 'M') { audio.muted = !audio.muted; flash(audio.muted ? 'Ääni pois' : 'Ääni päällä'); }
+    else if (key === 'Home') { playing = false; started = false; hint.classList.remove('gone'); show(0, false); }
+    else if (key === '?' || key === '/' || key === 'h' || key === 'H') { help.classList.toggle('visible'); }
+  });
+
+  document.addEventListener('click', () => togglePause());
+
+  // Hide the mouse pointer when it is not moving.
+  let cursorTimer = null;
+  document.addEventListener('mousemove', () => {
+    document.body.classList.remove('hide-cursor');
+    clearTimeout(cursorTimer);
+    cursorTimer = setTimeout(() => document.body.classList.add('hide-cursor'), 2000);
+  });
+
+  show(0, false);
+})();
+</script>
+</body>
+</html>

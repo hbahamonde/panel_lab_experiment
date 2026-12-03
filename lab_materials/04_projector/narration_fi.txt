@@ -1,0 +1,33 @@
+# Spoken text for each projector slide (Finnish).
+# One block per slide, starting with "## NN". An empty block = silent slide.
+# Edit here, then double-click build_welcome.command to rebuild the audio and the player.
+# Pronunciation fixes for the synthetic voice (e.g. MobilePay) live in build_welcome.py, not here.
+
+## 01
+Hyvää päivää ja tervetuloa Turun yliopiston päätöksentekolaboratorioon. Kiitos, että tulitte. Käymme ensin lyhyesti läpi muutaman käytännön asian.
+
+## 02
+Tutkimuksen aikana ette saa puhua toisillenne. Laittakaa puhelimenne äänettömälle ja laukkuun. Käyttäkää tietokonetta vain tutkimukseen: älkää avatko muita ohjelmia tai välilehtiä, älkääkä sulkeko selainikkunaa.
+
+## 03
+Jos tarvitsette apua tai teillä on kysyttävää, nostakaa kätenne, niin tutkija tulee luoksenne. Tutkija puhuu englantia. Hän auttaa käytännön asioissa, mutta ei voi neuvoa, mitä teidän kannattaa päättää.
+
+## 04
+Kaikki ohjeet näkyvät näytöllänne suomeksi. Lukekaa ne rauhassa ja huolellisesti. Teette päätöksenne itsenäisesti, eikä kukaan näe, kuka teki minkäkin valinnan. Välillä joudutte odottamaan, että muut ehtivät valmiiksi. Se on aivan normaalia. Tutkimus kestää noin tunnin.
+
+## 05
+Saatte osallistumisesta kymmenen euroa ja lisäksi enintään viisi euroa päätöstenne perusteella. Palkkio maksetaan MobilePaylla heti tutkimuksen jälkeen.
+
+## 06
+Tutkimuksen viimeisellä sivulla näette palkkionne ja henkilökohtaisen maksukoodinne. Kirjoittakaa koodi numerolappunne taakse, tai ottakaa näytöstä kuva puhelimellanne. Pysykää sen jälkeen hiljaa paikoillanne, kunnes kaikki ovat valmiita. Tutkija näkee koneeltaan, kun olette valmiita, ja kertoo, milloin voitte nousta.
+
+## 07
+Menkää sitten ulos maksupisteelle ja ottakaa numerolappu mukaan. Näyttäkää maksukoodinne ja kertokaa puhelinnumeronne hiljaisella äänellä. Puhelinnumeroanne ei kirjata ylös. Pyydämme myös, ettette kerro tutkimuksen sisällöstä muille, ennen kuin aineistonkeruu on päättynyt.
+
+## 08
+Tutkimus alkaa hetken kuluttua näytöllänne. Lukekaa ensin tiedot tutkimuksesta ja vastatkaa suostumuskysymykseen. Kiitos, ja tervetuloa mukaan!
+
+## 09
+
+## 10
+Kiitos osallistumisesta! Kaikki ovat nyt valmiita. Voitte nousta ja mennä ulos maksupisteelle. Ottakaa mukaan numerolappu tai kuva maksukoodista, ja odottakaa vuoroanne merkin kohdalla.

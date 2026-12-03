@@ -1,0 +1,280 @@
+\documentclass[10pt,a4paper]{article}
+\input{../shared/utu_lab.tex}
+\usepackage[margin=16mm,top=26mm,headheight=16mm,headsep=5mm,footskip=9mm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{multicol}
+\usepackage[most]{tcolorbox}
+\usepackage{lastpage}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\UTULogo[11mm]}
+\fancyhead[R]{\footnotesize\color{UTUDark}\textbf{Lab session protocol}\\ \StudyNameEN\\ \LabName, room \LabRoom}
+\fancyfoot[L]{\footnotesize\color{UTUDark}Researcher copy. Print one per session; the session log is the last page.}
+\fancyfoot[R]{\footnotesize\color{UTUDark}\thepage/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\setlength{\emergencystretch}{2em}
+
+% ---- checklist environment: every item gets a tick box ----
+\newlist{checklist}{itemize}{2}
+\setlist[checklist]{label=$\square$,leftmargin=1.5em,itemsep=0.15em,topsep=0.2em}
+
+% ---- section bar ----
+\newcommand{\phase}[2]{%
+  \par\vspace{0.6em}%
+  \noindent\colorbox{UTUBlue}{\parbox{\dimexpr\linewidth-2\fboxsep}{\color{white}\bfseries\large #1\hfill\normalsize #2}}\par\vspace{0.3em}}
+
+% ---- "say this" box: Finnish line + English meaning ----
+\newtcolorbox{saybox}{colback=UTULight,colframe=UTUBlue,boxrule=0.5pt,arc=1mm,
+  left=4pt,right=4pt,top=2pt,bottom=2pt,before skip=3pt,after skip=4pt,
+  title={\small\bfseries Say (Finnish)},fonttitle=\small,coltitle=white}
+\newcommand{\say}[2]{\textbf{\large #1}\\\emph{\small #2}\par}
+
+% ---- warning box ----
+\newtcolorbox{watchout}{colback=WarnGold,colframe=AlertRed,boxrule=0.5pt,arc=1mm,
+  left=4pt,right=4pt,top=2pt,bottom=2pt,before skip=3pt,after skip=4pt}
+
+\begin{document}
+
+{\color{UTUDark}\LARGE\bfseries Lab session protocol\par}
+\vspace{0.2em}
+{\large \StudyNameFI\ \textcolor{gray}{(\StudyNameEN)}\par}
+\vspace{0.2em}
+{\small \LabName, \LabAddress, room \LabRoom, \LabFloorFI\ \textbar\ PI: \StudyPI, \StudyPIEmail, \StudyPIPhone\ \textbar\ Lab: \LabEmail\par}
+\vspace{0.5em}
+
+\begin{tcolorbox}[colback=SoftGray,colframe=UTUDark,boxrule=0.4pt,arc=1mm,title=\bfseries At a glance,fonttitle=\small]
+\small
+\begin{multicols}{2}
+\textbf{Task:} about 60 minutes on screen; book the room for 90.\\
+\textbf{Seats:} \NumComputers\ computers, but \textbf{at most \MaxRoster\ people play}; the roster must be 5, 10, 15 or 20.\\
+\textbf{Doors:} participants wait outside; everyone enters together at \textbf{start time + 5 minutes}. Nobody enters after that.\\
+\textbf{Seating:} random draw of numbered slips from an opaque bag.\\
+\textbf{Payment:} \FeeEUR~€ + up to \BonusEUR~€ (max \MaxEUR~€), paid by MobilePay at the desk outside, right after the session.\\
+\textbf{Participant ID:} the oTree \emph{payment code} (8 characters) on the last screen. Participants copy it onto the back of their seat slip or photograph it.\\
+\textbf{Language:} every participant-facing text is Finnish. You speak English; the welcome slides say so.\\
+\textbf{Data:} \texttt{end\_session.command} saves the data, versions them in git and pushes them to the UTU archive. The payment list stays on your laptop. Nothing goes to GitHub.
+\end{multicols}
+
+\vspace{-0.4em}
+\begin{center}
+\textbf{Session formation from the people present at start + 5 min} \textcolor{gray}{(research plan, Table~1)}\par\smallskip
+\begin{tabular}{@{}rccccc@{}}
+\toprule
+People present & Roster $R$ & Matching pools & Five-person groups & Participate & Released \\
+ & (seats $1\ldots R$) & & per round & & (\textsc{vara} slips) \\
+\midrule
+21--25 & 20 & $10+10$ & $2+2=4$ & 20 & 1--5 \\
+20 & 20 & $10+10$ & $2+2=4$ & 20 & 0 \\
+16--19 & 15 & $15$ & 3 & 15 & 1--4 \\
+15 & 15 & $15$ & 3 & 15 & 0 \\
+11--14 & 10 & $10$ & 2 & 10 & 1--4 \\
+10 & 10 & $10$ & 2 & 10 & 0 \\
+6--9 & 5 & $5$ & 1 & 5 & 1--4 \\
+5 & 5 & $5$ & 1 & 5 & 0 \\
+Fewer than 5 & --- & --- & --- & 0 & All \\
+\bottomrule
+\end{tabular}
+\end{center}
+\vspace{-0.3em}
+{\footnotesize Ten- and fifteen-person pools form two or three new five-person groups every round; at 20, two ten-person pools form two groups each. A five-person pool keeps the same members throughout. The software builds the pools; you only set $R$. The roster is fixed before paid play: nobody enters or is replaced afterwards. The 21--25 row is the lab's extra seats; the research plan caps play at 20. Fewer than 5 present: cancel the session and pay everyone the show-up compensation agreed with \LabName.\par}
+\end{tcolorbox}
+
+% =====================================================================
+\phase{0. Once, before the first session}{days ahead}
+\begin{checklist}
+  \item \textbf{Ethics dates.} The approved documents plan collection for 1--31 October 2026 and deletion of the payment file by 30 November 2026. Both dates have passed. Confirm with \StudyPI\ that the amendment or extension is approved before collecting.
+  \item \textbf{Server.} UTU server in production mode: \texttt{OTREE\_PRODUCTION=1}, \texttt{OTREE\_AUTH\_LEVEL=STUDY}, study database (not the rehearsal one), study \texttt{TREATMENT\_ALLOCATION\_NAMESPACE}. Never reset the database between sessions.
+  \item \textbf{End-of-session script.} \texttt{end\_session.command} already knows the server, \texttt{tutkimus1.otree.choicelab.utu.fi}. The first double-click asks once for the oTree admin password and stores it outside the repository. No REST key is needed.
+  \item \textbf{Data archive.} Done: a private \texttt{gitlab.utu.fi} project, which the script pushes to after every session. Confirm with UTU IT that it counts as UTU storage for personal data. The script refuses GitHub: participants were told their data stay on UTU servers in Finland.
+  \item \textbf{Rehearse the end of a session.} After the dry run, double-click \texttt{end\_session.command} once and open the payment list, before a real session needs it.
+  \item \textbf{Pretest switch.} \texttt{PRETEST\_FEEDBACK\_ENABLED=1} only for the first ten-person pretest; set it back to \texttt{0} and restart the server afterwards.
+  \item \textbf{Room links.} In oTree admin $\rightarrow$ Rooms $\rightarrow$ \texttt{panel\_lab\_room}, copy the secure link of label \texttt{p001} to computer 1, \texttt{p002} to computer 2, and so on up to 25. Bookmark each link on its computer, or keep a printed label $\rightarrow$ computer list.
+  \item \textbf{MobilePay.} Your account can pay $20 \times \MaxEUR = 300$~€ plus surplus compensation in one afternoon. Check the bank's daily limits and UTU finance's reimbursement and tax-reporting procedure.
+  \item \textbf{Decide in advance (with the PI):} the compensation for \textsc{vara} people who cannot play (\underline{\hspace{12mm}}~€, per the \LabName\ agreement), and what to do for someone without MobilePay.
+  \item \textbf{Projector and sound.} Copy \texttt{04\_projector/} to the supervisor PC and test \texttt{tervetuloa.html} through the room speakers.
+  \item \textbf{Dry run.} Five colleagues, the rehearsal database, the full sequence from the bag to the payment desk.
+\end{checklist}
+
+% =====================================================================
+\phase{1. Pack}{the day before}
+\begin{multicols}{2}
+\begin{checklist}
+  \item Seat slips, \textbf{one new set per session} (\texttt{02\_seat\_numbers}, duplex, thick paper, cut)
+  \item \textsc{vara} slips (same file) and an opaque bag
+  \item 25 pens (one per desk)
+  \item Signs (\texttt{03\_signs}), tape or Blu Tack
+  \item Phone with MobilePay, charged, plus a power bank
+  \item Laptop with this repository and its charger
+  \item This protocol and a blank session log (last page)
+  \item Envelope for collected slips
+  \item Small table and chair for the payment desk
+  \item Invitation list from TOKA (names only, for attendance)
+\end{checklist}
+\end{multicols}
+
+% =====================================================================
+\phase{2. Room set-up}{start $-$ 60 min}
+\begin{checklist}
+  \item Turn on \textbf{all} participant computers, the supervisor PC and the projector.
+  \item Hang the signs: ``3.~kerros'' with the right arrow at the entrance, lift and stairs; ``UTU Choice Lab'' on the door; ``Odota tässä'' where people will queue outside.
+  \item On every computer: browser in full screen (\texttt{F11}), zoom 100\%, one tab only, the room link for its own label. The screen shows oTree's waiting page. Sleep and screensaver off. No translation pop-up.
+  \item One pen on every desk. Remove leftover papers.
+  \item Supervisor PC: log in to oTree admin. \textbf{Do not create the session yet.} Open \texttt{tervetuloa.html}, check the sound, leave it on the first slide.
+  \item Payment desk outside: table, chair, ``Maksupiste'' sign; ``Odota vuoroasi tässä'' sign about 2~m before it.
+  \item Start the session log: date, server, code version (\texttt{git rev-parse --short HEAD}).
+\end{checklist}
+
+% =====================================================================
+\phase{3. Arrivals}{start $-$ 15 min to start + 5 min}
+\begin{checklist}
+  \item People wait outside at ``Odota tässä''. Nobody enters early.
+  \item Tick off names on the TOKA list as people arrive.
+  \item At \textbf{start + 5 min} close the list. Count the people present and read the roster $R$ from the table on page~1.
+  \item \textbf{Close the browser on computers $R+1$ to 25.}
+  \item Fill the bag: slips $1 \ldots R$, plus one \textsc{vara} slip per extra person. Shake.
+\end{checklist}
+\begin{watchout}\small
+\textbf{Why close the extra browsers?} oTree fills a room session with whatever computers are connected to the room, in arrival order. An open browser on an empty desk can take a participant's place. Before creating the session, the Room page must show exactly $R$ connected labels.
+\end{watchout}
+\begin{saybox}
+\say{Hyvää päivää ja tervetuloa! Ottakaa yksi lappu pussista.}{Good afternoon and welcome! Please take one slip from the bag.}
+\say{Istukaa lapussa olevan numeron mukaiselle paikalle.}{Sit at the computer with the number on your slip.}
+\say{Jos lapussa lukee VARA, odottakaa hetki tässä.}{If your slip says VARA, please wait here for a moment.}
+\end{saybox}
+\begin{checklist}
+  \item Each person draws at the door and goes straight to their seat.
+  \item \textsc{vara}: thank them and pay the agreed compensation by MobilePay before you start. The back of their slip explains the situation in Finnish.
+  \item Hang ``Hiljaisuutta, kiitos'' and ``Tutkimus on alkanut'' on the outside of the door. Close it.
+  \item Latecomers: point to the ``Tutkimus on alkanut'' sign. Log them.
+\end{checklist}
+
+% =====================================================================
+\phase{4. Welcome and start}{start + 5 to + 10 min}
+\begin{checklist}
+  \item Press \texttt{Space} on the welcome player. The narrated welcome runs by itself (about 2 minutes): rules, questions, timing, payment code, payment desk. \texttt{F} toggles full screen. If the sound fails, read the slides aloud in English or present \texttt{tervetuloa\_slides.pdf}.
+  \item When the last slide appears, create the session: oTree admin $\rightarrow$ Sessions $\rightarrow$ Create, config \texttt{panel\_lab\_experiment}, room \texttt{panel\_lab\_room}, participants $= R$.
+  \item All $R$ screens switch to the consent page. Check that the Monitor tab shows $R$ participants.
+  \item If someone does not consent, only consenting people in complete five-person groups may start (ethics Attachment~9). Call the PI, re-create the session with the next valid roster, and pay anyone released the show-up compensation. Log it.
+\end{checklist}
+
+% =====================================================================
+\phase{5. During the session}{about 60 min}
+\begin{checklist}
+  \item Stay at the supervisor PC and keep the \textbf{Monitor} tab open. It shows every participant's current page.
+  \item Raised hand: walk over. Answer how-to questions only, in English. Never advise on a decision.
+  \item The 90-second countdown is only a reminder. If someone has been stuck for more than about 2 minutes, walk over and point at the screen. Log every prompt.
+  \item Frozen page: press \texttt{F5}. oTree resumes where the participant was.
+  \item Broken computer: move the person to a spare computer and open \emph{the same label's} room link there. oTree resumes the same participant. Log it.
+  \item Someone wants to stop: they may leave at any time, without giving a reason. Nobody takes over their seat. Call the PI if the group cannot continue, and log it.
+\end{checklist}
+\begin{saybox}
+\say{Ei puhumista, kiitos.}{No talking, please.}
+\say{Puhelimet pois, kiitos.}{Phones away, please.}
+\say{Voinko auttaa? Puhun englantia.}{Can I help? I speak English.}
+\end{saybox}
+
+% =====================================================================
+\phase{6. End of the task}{when the last screen appears}
+\begin{checklist}
+  \item Each finished participant sees earnings and the \textbf{payment code} in large letters and is asked to copy it onto the back of the slip or photograph it, then stay seated.
+  \item Watch the Monitor until all $R$ are on the final page, ``Tutkimus on päättynyt''.
+  \item On your laptop, double-click \texttt{end\_session.command}. It picks today's newest session by itself. Check the summary: number of payment rows $= R$ and the total in euros. The payment list opens, and the data are committed and pushed to the UTU archive (look for ``Pushed to the UTU archive''). A warning that someone is not on the final page yet: wait, then double-click again.
+  \item Optional: press \texttt{L} on the welcome player to show and play the closing slide.
+\end{checklist}
+\begin{saybox}
+\say{Kiitos! Voitte nyt nousta ja mennä ulos maksupisteelle.}{Thank you! You may now stand up and go outside to the payment desk.}
+\say{Ottakaa numerolappu mukaan.}{Take your number slip with you.}
+\end{saybox}
+
+% =====================================================================
+\phase{7. Payment desk}{outside the room}
+\begin{checklist}
+  \item One person at a time; the others wait at ``Odota vuoroasi tässä''.
+  \item Read the code on the slip or phone and find it in the payment list.
+  \item The participant says their phone number quietly. Type it straight into MobilePay. \textbf{Never write it down.}
+  \item MobilePay message: \textbf{``Tutkimuspalkkio''} only. \textbf{Never put the code in the message.}
+  \item Tick the code as paid. Keep the slip in the envelope: it carries the code.
+  \item Code not found: check look-alike characters (0/o, 1/l), then the Monitor. Log any exception.
+\end{checklist}
+\begin{saybox}
+\say{Saanko nähdä maksukoodisi?}{May I see your payment code?}
+\say{Kerro puhelinnumerosi hiljaisella äänellä, kiitos.}{Please tell me your phone number quietly.}
+\say{Maksu on lähetetty. Kiitos osallistumisesta!}{The payment has been sent. Thank you for taking part!}
+\end{saybox}
+
+% =====================================================================
+\phase{8. Close down}{after the last payment}
+\begin{checklist}
+  \item MobilePay history total $=$ payment-list total $+$ \textsc{vara} compensation. Write both in the log.
+  \item Close every browser and \textbf{turn off all computers}, the supervisor PC and the projector. Take down the signs; collect pens and unused slips.
+  \item Mark attendance in TOKA the way \LabName\ asks.
+  \item Finish the session log. Keep it with the data on UTU storage, not on GitHub.
+  \item After reconciliation: delete the payment CSV in \texttt{payments/}, shred the slips, and write the date in the log.
+\end{checklist}
+
+% =====================================================================
+\clearpage
+\phase{Appendix A. Finnish pronunciation in one minute}{}
+\small
+Finnish is read exactly as written. Stress the \textbf{first syllable}; every letter is pronounced; a double letter is held longer (\emph{kiitos} = KEE-toss).
+\textbf{ä} as in English \emph{cat}; \textbf{ö} like German \emph{ö} or the vowel in \emph{bird}; \textbf{y} like German \emph{ü}; \textbf{j} like English \emph{y}; \textbf{r} is rolled.
+\emph{Hyvää päivää} $\approx$ HÜ-vaa PIE-vaa; \emph{tervetuloa} $\approx$ TER-veh-too-lo-ah; \emph{maksupiste} $\approx$ MAK-soo-pis-teh.
+
+When in doubt, point at the projector. The slides and the audio say everything the participants need.
+
+\phase{Appendix B. Where the files are}{}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\texttt{02\_seat\_numbers/} & Seat slips 1--25 (page 1 front, page 2 back for the payment code), \textsc{vara} slips (pages 3--4), optional desk tent cards.\\
+\texttt{03\_signs/} & 3rd floor with arrows, door, silence, wait here, experiment started, payment desk, wait your turn.\\
+\texttt{04\_projector/} & \texttt{tervetuloa.html} (narrated slides), \texttt{tervetuloa\_slides.pdf} (silent backup), narration text and the build script.\\
+\texttt{05\_invitation/} & TOKA invitation text, \texttt{.txt} to paste and \texttt{.pdf} to keep.\\
+\texttt{end\_session.command} & In the repository root. Downloads one session's data to \texttt{data/} (its own git repository, pushed to the UTU archive) and its payment list to \texttt{payments/} (never versioned). Code in \texttt{06\_end\_session/}.\\
+\texttt{build\_all.command} & Rebuilds every PDF here after you change a fact in \texttt{shared/utu\_lab.tex} (fee, room, study name).\\
+\end{tabularx}
+
+% =====================================================================
+\clearpage
+\thispagestyle{fancy}
+{\color{UTUDark}\Large\bfseries Session log\par}
+\small Required by the data management plan: late arrivals, early departures, technical interruptions, staff interventions and payment exceptions. Store with the data on UTU storage.
+
+\renewcommand{\arraystretch}{1.75}
+\begin{tabularx}{\linewidth}{|>{\bfseries}p{43mm}|X|>{\bfseries}p{36mm}|X|}
+\hline
+Date & & Scheduled start & \\ \hline
+Researcher / assistant & & oTree session code & \\ \hline
+Server and code version & & Pretest feedback on? & yes \quad no \\ \hline
+Booked in TOKA & & Present at start + 5 & \\ \hline
+Roster $R$ (seats 1--$R$) & & \textsc{vara} (number paid) & \\ \hline
+Late, turned away & & Did not consent & \\ \hline
+Session created at & & Last participant done & \\ \hline
+Payment rows (should $= R$) & & Payment-list total (€) & \\ \hline
+MobilePay total paid (€) & & \textsc{vara} compensation (€) & \\ \hline
+Pushed to UTU archive & yes \quad no & Payment CSV deleted on & \\ \hline
+\end{tabularx}
+
+\medskip
+\textbf{Events} (time, seat, what happened, what you did): prompts, frozen screens, seat changes, early departures, questions about the rules, payment exceptions.
+
+\renewcommand{\arraystretch}{1.9}
+\begin{tabularx}{\linewidth}{|p{13mm}|p{11mm}|X|}
+\hline
+\textbf{Time} & \textbf{Seat} & \textbf{Event and action}\\ \hline
+ & & \\ \hline
+ & & \\ \hline
+ & & \\ \hline
+ & & \\ \hline
+ & & \\ \hline
+ & & \\ \hline
+ & & \\ \hline
+ & & \\ \hline
+ & & \\ \hline
+ & & \\ \hline
+ & & \\ \hline
+ & & \\ \hline
+\end{tabularx}
+
+\end{document}

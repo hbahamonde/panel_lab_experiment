@@ -1,4 +1,40 @@
-# Design calculations
+# Analysis
+
+## Analysis of collected data
+
+`analyze_experiment.R` reads every `data/<date>_<session>/all_apps_wide_<session>.csv`
+written by `end_session.command` and computes the quantities of interest in the
+research plan:
+
+- the effect of recovery on restoring approval among Block-1 supporters of direct
+  implementation, at the final (H4) and first (H3) Block-2 ballots: a randomization
+  test that redraws the software's pool-level assignment (`ri2`), and differences in
+  means with CR2 errors clustered by pool (`estimatr`);
+- secondary specifications (pool weights, no five-person pools, Lin covariate
+  adjustment, rounds 3–5, all participants, group-level choices);
+- the process analyses for H1 and H2 (`fixest`), balance, manipulation checks and
+  payments.
+
+`Rscript analysis/analyze_experiment.R` prints the headline results.
+`build_paper.command` in the repository root knits it into
+`paper/Undemocratic_Reversals_Results.Rnw`. `RI_SIMS` (default 5,000) sets the number
+of randomization draws.
+
+## Simulated sessions
+
+Before real data exist, `analysis/simulated_data/` stands in for `data/`. It holds
+18 sessions (300 participants, 30 pools) played by the oTree bots in `simulation/`
+on a scratch copy of the real app, so the files have the live server's exact
+structure. The bots' probabilities are invented. Never report anything computed
+from them. Regenerate with:
+
+```sh
+.venv/bin/python analysis/simulation/simulate_sessions.py
+```
+
+`PAPER_DATA=simulated` or `PAPER_DATA=real` forces either data source.
+
+## Design calculations
 
 The experiment has ten paid Block-1 rounds followed by five paid Block-2
 rounds. The first Block-2 ballot precedes experience of the assigned

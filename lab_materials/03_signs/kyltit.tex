@@ -1,0 +1,98 @@
+% Signs for the building and the lab door, A4 landscape, one per page.
+%  1-3  UTU Choice Lab, 3rd floor, with arrow right / left / straight ahead (entrance, lift, stairs)
+%  4    Door sign: UTU Choice Lab
+%  5    Silence please, study in progress (outside of the door, during the session)
+%  6    Wait here (waiting spot outside the lab before the doors open)
+%  7    Study has started (outside of the door after start + 5 min)
+%  8    Payment desk (MobilePay)
+%  9    Wait for your turn here (about 2 m before the payment desk)
+% Print the pages you need; laminate the ones you will reuse.
+\documentclass{article}
+\input{../shared/utu_lab.tex}
+\usepackage[a4paper,landscape,margin=0mm]{geometry}
+\pagestyle{empty}
+
+% Page frame: logo, lab name, blue footer band. #1 = body (TikZ code, origin at page bottom-left).
+\newcommand{\signpage}[1]{%
+  \begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)}]
+    \node[anchor=north west] at (15mm,195mm) {\UTULogo[20mm]};
+    \node[anchor=north east,font=\Large\bfseries\color{UTUDark}] at (282mm,190mm) {\LabName};
+    \fill[UTUBlue] (0,0) rectangle (297mm,16mm);
+    \node[font=\large\color{white}] at (148.5mm,8mm) {\LabNameFI \quad\textbullet\quad \LabDeptFI \quad\textbullet\quad \LabWeb};
+    #1
+  \end{tikzpicture}
+  \null\clearpage}
+
+\newcommand{\bigtext}[2]{{\fontsize{#1}{#1}\selectfont #2}}
+
+% Direction sign. #1 = arrow rotation (0 right, 180 left, 90 up), #2 = arrow length.
+\newcommand{\directionsign}[2]{%
+  \signpage{%
+    \node[font=\bfseries\color{UTUDark}] at (148.5mm,148mm) {\bigtext{64pt}{UTU Choice Lab}};
+    \node[font=\color{UTUBlue}] at (148.5mm,118mm) {\bigtext{34pt}{\LabFloorFI \quad\textbullet\quad sali \LabRoom}};
+    \begin{scope}[shift={(148.5mm,60mm)},rotate=#1,x=1mm,y=1mm]
+      \fill[UTUBlue] (-#2/2,-12) -- (#2/2-38,-12) -- (#2/2-38,-30) -- (#2/2,0)
+                     -- (#2/2-38,30) -- (#2/2-38,12) -- (-#2/2,12) -- cycle;
+    \end{scope}
+  }}
+
+\begin{document}
+
+% 1-3 -----------------------------------------------------------------
+\directionsign{0}{160}
+\directionsign{180}{160}
+\directionsign{90}{78}
+
+% 4 door ----------------------------------------------------------------
+\signpage{%
+  \node[font=\bfseries\color{UTUDark}] at (148.5mm,122mm) {\bigtext{88pt}{UTU Choice Lab}};
+  \node[font=\color{UTUBlue}] at (148.5mm,82mm) {\bigtext{34pt}{Päätöksentekolaboratorio}};
+  \node[font=\color{UTUDark}] at (148.5mm,55mm) {\bigtext{26pt}{Sali \LabRoom \quad\textbullet\quad \LabFloorFI}};
+}
+
+% 5 silence -------------------------------------------------------------
+\signpage{%
+  \node[font=\bfseries\color{AlertRed}] at (148.5mm,135mm) {\bigtext{80pt}{Hiljaisuutta,}};
+  \node[font=\bfseries\color{AlertRed}] at (148.5mm,100mm) {\bigtext{80pt}{kiitos}};
+  \node[font=\color{UTUDark}] at (148.5mm,62mm) {\bigtext{36pt}{Tutkimus käynnissä}};
+  \node[font=\color{UTUDark}] at (148.5mm,34mm) {\bigtext{22pt}{Älä koputa äläkä avaa ovea.}};
+}
+
+% 6 wait here -----------------------------------------------------------
+\signpage{%
+  \node[font=\bfseries\color{UTUDark}] at (148.5mm,140mm) {\bigtext{84pt}{Odota tässä}};
+  \node[font=\color{UTUBlue}] at (148.5mm,104mm) {\bigtext{30pt}{Tutkimukseen osallistujat}};
+  \node[text width=240mm,align=center,font=\color{UTUDark}] at (148.5mm,60mm) {\bigtext{22pt}{%
+    Tutkija avaa oven 5 minuuttia ilmoitetun alkamisajan jälkeen, ja kaikki tulevat sisään yhtä aikaa. Ota silloin numerolappu pussista.}};
+}
+
+% 7 study has started ---------------------------------------------------
+\signpage{%
+  \node[font=\bfseries\color{AlertRed}] at (148.5mm,135mm) {\bigtext{70pt}{Tutkimus on alkanut}};
+  \node[text width=240mm,align=center,font=\color{UTUDark}] at (148.5mm,82mm) {\bigtext{28pt}{%
+    Valitettavasti myöhässä saapuneet eivät voi enää osallistua tähän tutkimuskertaan.}};
+  \node[font=\color{UTUBlue}] at (148.5mm,40mm) {\bigtext{26pt}{Kiitos ymmärryksestä!}};
+}
+
+% 8 payment desk --------------------------------------------------------
+\signpage{%
+  \node[font=\bfseries\color{UTUDark}] at (148.5mm,150mm) {\bigtext{80pt}{Maksupiste}};
+  \node[font=\bfseries\color{UTUBlue}] at (148.5mm,118mm) {\bigtext{36pt}{MobilePay}};
+  \node[text width=235mm,align=left,font=\color{UTUDark}] at (148.5mm,64mm) {\bigtext{24pt}{%
+    \begin{enumerate}[leftmargin=14mm,itemsep=3mm]
+      \item Näytä maksukoodisi (lappu tai kuva puhelimessa).
+      \item Kerro puhelinnumerosi hiljaisella äänellä.
+      \item Saat palkkiosi heti MobilePaylla.
+    \end{enumerate}}};
+  \node[font=\color{gray}] at (148.5mm,24mm) {\bigtext{15pt}{Puhelinnumeroasi ei kirjata ylös, eikä sitä yhdistetä tutkimusaineistoon.}};
+}
+
+% 9 wait your turn ------------------------------------------------------
+\signpage{%
+  \node[font=\bfseries\color{UTUDark}] at (148.5mm,130mm) {\bigtext{72pt}{Odota vuoroasi tässä}};
+  \node[text width=240mm,align=center,font=\color{UTUBlue}] at (148.5mm,80mm) {\bigtext{28pt}{%
+    Maksupisteelle yksi kerrallaan.\\ Annetaan jokaiselle rauha maksun aikana.}};
+  \draw[UTUBlue,line width=3mm] (40mm,40mm) -- (257mm,40mm);
+}
+
+\end{document}

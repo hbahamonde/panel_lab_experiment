@@ -1,0 +1,105 @@
+% Seat slips for the random seating draw.
+% Page 1: numbers 1-25 (front).  Page 2: back side, where the participant copies the payment code.
+% Page 3: VARA (reserve) slips.   Page 4: back of the VARA slips (explanation in Finnish).
+% Print duplex on thick paper (either flip direction works: the grid is symmetric and all backs are identical),
+% cut along the dashed lines, and use a fresh set for every session (the backs carry payment codes).
+\documentclass{article}
+\input{../shared/utu_lab.tex}
+\usepackage[a4paper,margin=0mm]{geometry}
+\pagestyle{empty}
+
+% Grid geometry (mm). Top and bottom margins are equal so that duplex backs align.
+\newcommand{\gx}{8}       % left/right margin
+\newcommand{\gy}{14}      % top/bottom margin
+\newcommand{\cw}{38.8}    % cell width  = (210 - 2*8)/5
+\newcommand{\ch}{53.8}    % cell height = (297 - 2*14)/5
+
+% Lower-left corner of cell (col, row), row 1 at the top.
+\newcommand{\cellcenter}[2]{({(\gx + (#1 - 0.5)*\cw)*1mm}, {(297 - \gy - (#2 - 0.5)*\ch)*1mm})}
+
+\newcommand{\pageframe}[1]{%
+  % Header strip
+  \node[anchor=west] at ({\gx*1mm}, {(297 - \gy/2)*1mm}) {\UTULogo[8mm]};
+  \node[anchor=east,font=\footnotesize\color{UTUDark}] at ({(210-\gx)*1mm}, {(297 - \gy/2)*1mm}) {\LabName\ \textbullet\ #1};
+  \node[font=\scriptsize\color{gray}] at (105mm, {(\gy/2)*1mm}) {Leikkaa katkoviivoja pitkin \quad\textbullet\quad Tulosta kaksipuolisena paksulle paperille \quad\textbullet\quad Uudet laput jokaiseen tutkimuskertaan};
+}
+
+\newcommand{\cutgrid}[1]{% #1 = number of rows
+  \foreach \c in {0,...,5} {
+    \draw[dashed,gray!70,line width=0.4pt] ({(\gx + \c*\cw)*1mm}, {(297-\gy)*1mm}) -- ({(\gx + \c*\cw)*1mm}, {(297-\gy-#1*\ch)*1mm});
+  }
+  \foreach \r in {0,...,#1} {
+    \draw[dashed,gray!70,line width=0.4pt] ({\gx*1mm}, {(297-\gy-\r*\ch)*1mm}) -- ({(210-\gx)*1mm}, {(297-\gy-\r*\ch)*1mm});
+  }
+}
+
+% A big seat number, stretched to fill the cell. Narrow bold Helvetica keeps two digits wide enough.
+\newcommand{\bignumber}[1]{%
+  \ifnum#1<10
+    \resizebox{16mm}{34mm}{\fontseries{bc}\selectfont #1}%
+  \else
+    \resizebox{32mm}{34mm}{\fontseries{bc}\selectfont #1}%
+  \fi}
+
+% Eight character boxes (two rows of four) for the 8-character oTree code.
+\newcommand{\codeboxes}{%
+  \begin{tikzpicture}
+    \foreach \i in {0,...,3} {
+      \draw[UTUDark,line width=0.5pt] (\i*7.8mm,8.2mm) rectangle ++(7.2mm,7.6mm);
+      \draw[UTUDark,line width=0.5pt] (\i*7.8mm,0) rectangle ++(7.2mm,7.6mm);
+    }
+  \end{tikzpicture}}
+
+\begin{document}
+
+% ---------------------------------------------------------------- page 1: numbers
+\begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)}]
+  \pageframe{Istumapaikat}
+  \cutgrid{5}
+  \foreach \n in {1,...,25} {
+    \pgfmathtruncatemacro{\col}{mod(\n-1,5)+1}
+    \pgfmathtruncatemacro{\row}{div(\n-1,5)+1}
+    \node[UTUDark,yshift=3mm] at \cellcenter{\col}{\row} {\bignumber{\n}};
+    \node[font=\scriptsize\color{UTUBlue},yshift=-22mm] at \cellcenter{\col}{\row} {Istumapaikka \n};
+  }
+\end{tikzpicture}
+\null\clearpage
+
+% ---------------------------------------------------------------- page 2: backs (payment code)
+\begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)}]
+  \pageframe{Maksukoodi}
+  \foreach \col in {1,...,5} { \foreach \row in {1,...,5} {
+    \node[text width=34mm,align=center,font=\scriptsize\color{UTUDark}] at \cellcenter{\col}{\row} {%
+      {\normalsize\bfseries\color{UTUBlue} Maksukoodi}\\[1.5mm]
+      \codeboxes\\[2mm]
+      Kirjoita tähän viimeisellä näytöllä näkyvä koodi \emph{tai} ota näytöstä kuva.\\[1.5mm]
+      \textbf{Tuo lappu maksupisteelle.}};
+  }}
+\end{tikzpicture}
+\null\clearpage
+
+% ---------------------------------------------------------------- page 3: VARA slips
+\begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)}]
+  \pageframe{Varalaput}
+  \cutgrid{2}
+  \foreach \col in {1,...,5} { \foreach \row in {1,2} {
+    \node[AlertRed,yshift=3mm] at \cellcenter{\col}{\row} {\resizebox{33mm}{17mm}{\fontseries{bc}\selectfont VARA}};
+    \node[font=\scriptsize\color{UTUBlue},yshift=-22mm] at \cellcenter{\col}{\row} {Käännä lappu};
+  }}
+\end{tikzpicture}
+\null\clearpage
+
+% ---------------------------------------------------------------- page 4: VARA backs
+\begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)}]
+  \pageframe{Varalaput}
+  \foreach \col in {1,...,5} { \foreach \row in {1,2} {
+    \node[text width=34mm,align=center,font=\scriptsize\color{UTUDark}] at \cellcenter{\col}{\row} {%
+      {\small\bfseries\color{AlertRed} Kiitos, että tulit!}\\[1.5mm]
+      Tähän tutkimuskertaan ei valitettavasti mahdu enempää osallistujia.\\[1.5mm]
+      Saat korvauksen MobilePaylla heti.\\[1.5mm]
+      \textbf{Odota hetki oven luona. Tutkija tulee luoksesi.}};
+  }}
+\end{tikzpicture}
+\null
+
+\end{document}

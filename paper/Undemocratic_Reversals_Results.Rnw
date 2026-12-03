@@ -1,0 +1,463 @@
+<<setup, include=FALSE>>=
+# Every number, table and figure below comes from analysis/analyze_experiment.R.
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.path = "figure/",
+                      dev = "pdf", fig.align = "center", fig.width = 7, fig.height = 3.1,
+                      out.width = "\\linewidth", fig.pos = "H")
+source(here::here("analysis", "analyze_experiment.R"))
+robust_est <- function(check) robust$estimate[robust$check == check]
+robust_p <- function(check) robust$p.value[robust$check == check]
+date_text <- function(d) trimws(format(d, "%e %B %Y"))
+kept_share <- 1 - rate("Final", "recovery")   # eligible recovery citizens who kept direct implementation
+# LaTeX with braces cannot sit inside \Sexpr{}, so it is prepared here.
+watermark <- if (SIMULATED) "\\usepackage{draftwatermark}\\DraftwatermarkOptions{text={SIMULATED DATA},scale=0.9,color=red!18}" else ""
+simulated_notice <- if (SIMULATED) "\\begin{center}\\fcolorbox{red}{red!6}{\\parbox{0.9\\linewidth}{\\centering\\bfseries\\color{red!70!black} SIMULATED DATA. Every number, table and figure in this draft comes from oTree bots with invented behavior (\\texttt{analysis/simulated\\_data}). They show what the paper will look like and are not results.}}\\end{center}\\medskip" else ""
+@
+% !TeX program = pdflatex
+\documentclass[11pt]{article}
+\usepackage{graphicx}
+\graphicspath{{../figures/}}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[american]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{authblk}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,threeparttable,tabularx,array}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage[normalem]{ulem}
+\usepackage{tabularray}
+\UseTblrLibrary{booktabs}
+\newcommand{\tinytableTabularrayUnderline}[1]{\underline{#1}}
+\newcommand{\tinytableTabularrayStrikeout}[1]{\sout{#1}}
+\NewTableCommand{\tinytableDefineColor}[3]{\definecolor{#1}{#2}{#3}}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,calc}
+\usepackage{csquotes}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage[backend=bibtex,style=authoryear,dashed=false,doi=false,isbn=false,url=false,
+  arxiv=false,uniquename=false,uniquelist=false]{biblatex}
+\addbibresource{../references.bib}
+\renewcommand*{\bibfont}{\footnotesize}
+\Sexpr{watermark}
+
+\definecolor{DemBlue}{HTML}{264653}
+\definecolor{ExecOrange}{HTML}{E76F51}
+\definecolor{RecoveryGreen}{HTML}{2A9D8F}
+\definecolor{LightBlue}{HTML}{EAF2F4}
+\definecolor{LightOrange}{HTML}{FBEDE9}
+\definecolor{PersistPurple}{HTML}{6D597A}
+\newcommand{\Dproc}{\textsf{D}}
+\newcommand{\Aproc}{\textsf{A}}
+\newcommand{\ind}[1]{\mathbb{1}\{#1\}}
+\newcommand{\equalcontribmark}{\textsuperscript{*}}
+\renewcommand{\Authfont}{\normalsize}
+\setlength{\emergencystretch}{2em}
+
+\title{\textbf{\input{../title.txt}\unskip}}
+\author[1,2]{\textsc{Hector Bahamonde}\equalcontribmark}
+\author[2]{\textsc{Inga Saikkonen}\equalcontribmark}
+\author[3]{\textsc{Janne Tukiainen}\equalcontribmark}
+\author[4]{\textsc{\AA sa von Schoultz}\equalcontribmark}
+\affil[1]{INVEST Research Flagship Centre, University of Turku, Finland}
+\affil[2]{Social Science Research Institute, \AA bo Akademi University, Finland}
+\affil[3]{Turku School of Economics, University of Turku, Finland}
+\affil[4]{Faculty of Social Sciences, University of Helsinki, Finland}
+\date{\small
+\href{mailto:hector.bahamonde@utu.fi}{hector.bahamonde@utu.fi}\quad
+\href{mailto:inga.saikkonen@abo.fi}{inga.saikkonen@abo.fi}\\[0.2em]
+\href{mailto:janne.tukiainen@utu.fi}{janne.tukiainen@utu.fi}\quad
+\href{mailto:asa.vonschoultz@helsinki.fi}{asa.vonschoultz@helsinki.fi}\\[0.6em]
+\today}
+
+\begin{document}
+\pagenumbering{gobble}
+\maketitle
+\begingroup
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\footnotetext[1]{All authors are listed in alphabetical order and contributed equally. We thank Satu Metsälampi and Tuomas Nurminen for their insightful comments. All errors remain our own. The University of Turku issued a favorable ethical-review statement on 30 September 2026 (case TY/1722/2026). Code: \url{https://github.com/hbahamonde/panel_lab_experiment}.}
+\endgroup
+
+\Sexpr{simulated_notice}
+
+\begin{abstract}
+Democratic backsliding often proceeds through lawful choices that weaken constraints on later decisions. We know far more about why citizens surrender institutional safeguards than about whether they reclaim them once the crisis that justified concentrated authority recedes. We study this reverse movement in an incentivized public-goods experiment with \Sexpr{fmt(N$participants, 0)} participants in Finland. Citizens repeatedly decided whether an unknown leader's proposal required group approval or took effect directly. During a simulated public-service crisis, direct implementation offered higher productivity and assured coordination, and \Sexpr{pct(support$r10)}\% of participants voted for it in the final crisis round. We then randomly assigned \Sexpr{N$pools} matching pools to continued crisis or to structural recovery, which made approval equally productive while leaving the leader's authority unchanged. Among citizens who had voted to drop approval, recovery \Sexpr{word(tau, "raised", "lowered")} the share voting to restore it in the final round from \Sexpr{pct(rate("Final", "persistence"))}\% to \Sexpr{pct(rate("Final", "recovery"))}\% (randomization $p \Sexpr{pval(p_ri_final)}$). \Sexpr{if (decision_rule_met) paste("Decision rights surrendered by a democratic vote were therefore reclaimed by some citizens once their material rationale disappeared,", if (kept_share > 0.5) "although most kept the weaker constraint even when it no longer paid." else "and by most of those who had given them up.") else "We find no reliable evidence that removing the material rationale for weaker constraints led citizens to reclaim the decision right they had given up."}
+\end{abstract}
+
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% =============================================================================
+\section{Introduction}
+
+Democratic backsliding depends not only on leaders who weaken constraints but also on citizens who authorize those changes. One common form is \emph{executive aggrandizement}, in which formally lawful decisions gradually reduce constraints on one-person authority \parencite{Bermeo2016}. The politically relevant step is therefore not necessarily an explicit vote against democracy. It can be a \emph{democratic} vote that makes subsequent authority \emph{less} constrained. Threat and policy benefits can increase tolerance for weaker constraints \parencites{HetheringtonSuhay2011}{Goodman2021}{0b3bf}, and laboratory evidence shows that gridlock can increase support for executive special powers \parencite{FortezaMussioPereyra2024}.
+
+This literature explains movement toward less constrained authority. We study the reverse movement: whether citizens who voted to surrender an approval right later vote to restore it once the crisis that justified the surrender has passed. We call this within-person change \textbf{(\emph{un})democratic reversal}. Observing it as a second consequential vote, rather than as a stated evaluation of democracy, is the core of our design.
+
+Public-good games supply an economic reason for weakening approval. Voluntary provision is vulnerable to free riding, while centralized enforcement can coordinate contributions \parencites{FehrGachter2000,FischbacherGachter2010,Hamman2011}. Voting over institutions also changes how they perform \parencites{DalBo2010,SutterHaignerKocher2010,MarkussenPuttermanTyran2014}. We join these literatures by making citizen approval both institutionally meaningful and economically costly.
+
+In each round, five citizens voted between two rules for a shared public-services fund. Under the approval rule (\Dproc), at least three of the four other citizens had to approve a randomly selected leader's proposal; rejection returned the group to voluntary contributions. Under direct implementation (\Aproc), the same proposal took effect without approval. During a public-service crisis, \Aproc{} was also more productive. After ten rounds, whole matching pools were randomly assigned to \emph{recovery}, which improved public-service conditions and made \Dproc{} equally productive, or to \emph{persistence}, which kept the crisis and the productivity gap.
+
+\Sexpr{N$participants} citizens took part in \Sexpr{N$sessions} laboratory sessions. Under crisis, direct implementation \Sexpr{if (support$r10 > 0.5) "was popular" else "drew substantial support"}: \Sexpr{pct(support$r1)}\% of first-round ballots and \Sexpr{pct(support$r10)}\% of final-round ballots supported it. Among these \Sexpr{N$eligible} supporters of direct implementation, recovery \Sexpr{word(tau, "increased", "decreased")} the probability of voting to restore approval in the final round by \Sexpr{pct(abs(tau))} percentage points (95\% CI \Sexpr{pct(ci_final[1])} to \Sexpr{pct(ci_final[2])}; randomization $p \Sexpr{pval(p_ri_final)}$). The immediate response, in the first round after the change, was \Sexpr{pct(tau_I)} points (randomization $p \Sexpr{pval(p_ri_immediate)}$). \Sexpr{if (!decision_rule_met) "Under our prespecified decision rule, this is not evidence of structural reversal." else if (kept_share > 0.5) paste0("Restoration nonetheless remained a minority choice: ", pct(rate("Final", "recovery")), "\\% of eligible citizens under recovery voted to take back the right they had given up.") else paste0("Under recovery, a majority of eligible citizens (", pct(rate("Final", "recovery")), "\\%) voted to take back the right they had given up.")}
+
+The rest of the paper states our expectations (\cref{sec:theory}), describes the game (\cref{sec:design}) and the estimands (\cref{sec:estimands}), and reports results (\cref{sec:results}). Laboratory procedures, the randomization, the interface, additional results and the pre-data design calculations are in the Appendix.
+
+% =============================================================================
+\section{Theory and hypotheses}\label{sec:theory}
+
+\paragraph{Crisis and the productivity premium.} A crisis can make action without approval attractive when ordinary procedures produce delay or failed coordination. During the crisis, approved proposals produced 1.50 group points per fund point and directly implemented ones 2.50. Under \Dproc{}, rejection also returned the group to voluntary contributions and possible free riding. Direct implementation therefore offered both a productivity premium and assured implementation \parencites{FehrGachter2000,FischbacherGachter2010,Hamman2011}. The leader could also propose moving up to 20 fund points to their own payoff. Under \Dproc{}, the other citizens saw that transfer before implementation and could reject it; under \Aproc{}, they saw it only afterwards.
+
+\paragraph{H1: Authorization under crisis.} During the crisis, better outcomes under direct implementation are associated with greater subsequent support for it, and larger observed transfers with lower support. These are descriptive expectations.
+
+\paragraph{Citizen authorization and democratic constraint.} The institutional ballot preceded leader selection and the proposal. A vote for \Aproc{} therefore supported a rule rather than a known person or action, and relinquished participation in approving the next binding decision. The design is an abstract microfoundation of executive aggrandizement, in which a democratic choice weakens the constraint governing what follows \parencites{Bermeo2016,FortezaMussioPereyra2024}.
+
+\paragraph{H2: Approval and discretion.} Approval declines as proposed transfers increase. Anticipating rejection, leaders under \Dproc{} propose smaller transfers than leaders under \Aproc{}. Because groups chose their rules, this comparison is descriptive.
+
+\paragraph{Recovery and democratic reversal.} Let $T_g=1$ denote recovery and $T_g=0$ persistence for matching pool $g$, and let $m_{gb}$ be the approval-rule multiplier in pool $g$ and block $b$. The productivity premium of direct implementation is $\delta_{gb}=2.50-m_{gb}$. Everyone faced $\delta_{g1}=1$ in Block 1. Recovery set $m_{g2}=2.50$, so $\delta_{g2}=0$, and told participants that public services had improved; persistence kept the crisis and $\delta_{g2}=1$. The leader-selection rule, proposal set, approval threshold, fallback and the \Aproc{} rate never changed. The recovery--persistence comparison therefore identifies the total effect of the structural recovery package.
+
+\paragraph{H3: Immediate restoration.} Among participants who voted for \Aproc{} in Block 1's final round, recovery increases the probability of voting for \Dproc{} in Block 2's first round.
+
+\paragraph{H4: Short-run reversal.} Among the same participants, recovery increases the probability of voting for \Dproc{} in Block 2's fifth and final round. This is the primary hypothesis.
+
+% =============================================================================
+\section{Experimental design}\label{sec:design}
+
+Each session lasted about an hour: consent, guided practice and comprehension questions, ten crisis rounds (Block 1), the assignment of each matching pool to recovery or persistence, five more rounds (Block 2), and final questions, debriefing and payment (\cref{fig:design}).\footnote{\Cref{app:procedures} describes recruitment, session formation, timing, payment and data handling; \cref{app:interface} shows the screens.} Participants interacted in groups of five inside stable matching pools of 5, 10 or 15. Larger pools were reshuffled into new groups of five before every round; a five-person pool played together throughout (\cref{fig:pool-rematching} in the Appendix).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=8mm and 8mm,
+  box/.style={draw,rounded corners=2pt,align=center,text width=3.4cm,minimum height=1.25cm,inner sep=5pt},
+  arr/.style={-{Latex[length=2.2mm]},thick}]
+\node[box,fill=LightBlue] (base) {Consent};
+\node[box,fill=LightBlue,right=of base] (practice) {Practice rounds};
+\node[box,fill=LightOrange,right=of practice] (blockone) {Block 1: 10 rounds\\institutional crisis};
+\node[box,fill=LightBlue,below=12mm of blockone] (random) {Pool learns conditions\\improved or remained strained\\($m_{g2}=2.50$ or $1.50$)};
+\node[box,fill=LightOrange,left=of random] (blocktwo) {Block 2: 5 rounds\\recovery or persistence};
+\node[box,fill=LightBlue,left=of blocktwo] (finish) {Final questions,\\debrief, and payment};
+\draw[arr] (base) -- (practice); \draw[arr] (practice) -- (blockone); \draw[arr] (blockone) -- (random);
+\draw[arr] (random) -- (blocktwo); \draw[arr] (blocktwo) -- (finish);
+\end{tikzpicture}
+\caption{Session sequence. Each paid round included an institutional ballot, a leader proposal, implementation, and feedback.}
+\label{fig:design}
+\end{figure}
+
+\subsection{The institutional-choice public-good game}
+
+Each citizen started every round with 20 points and privately voted between the approval rule (\Dproc) and direct implementation (\Aproc). Let $V_{i,b,r}\in\{\Dproc,\Aproc\}$ denote citizen $i$'s ballot in block $b$ and round $r$. Three votes selected the rule. The software then drew the group's leader uniformly at random under both rules, so every citizen had a one-in-five chance of leading in every round and voted without knowing who would propose. The leader proposed an equal allocation $t\in\{0,\ldots,20\}$ that every citizen placed in the fund and a personal transfer $\rho\in\{0,\ldots,20\}$, with $\rho\leq5t$. Under \Aproc{}, the proposal took effect directly, and a non-leader earned
+\begin{equation}
+\pi^{A}_{igbr}=20-t+\frac{2.50}{5}(5t-\rho),
+\label{eq:automatic-nonleader}
+\end{equation}
+while the leader earned $\pi^{A}_{igbr}+\rho$. Under \Dproc{}, the four non-leaders saw $(t,\rho)$ and voted privately; the proposal passed with at least three approvals, and the same payoffs applied with $m_{gb}$ in place of 2.50. If it failed, the transfer was void and each citizen chose a contribution $c_{igbr}\in\{0,\ldots,20\}$, earning
+\begin{equation}
+\pi^{D}_{igbr}=20-c_{igbr}+\frac{m_{gb}}{5}\sum_{j=1}^{5}c_{jgbr}.
+\label{eq:approval-fallback}
+\end{equation}
+Rejection thus restored the standard public-goods dilemma. Everyone then saw the proposal, the approval count, the implemented allocation and transfer, and their own payoff.
+
+\begin{table}[H]
+\centering
+\caption{Payoffs from the proposal $t=10$, $\rho=0$, when approved under \Dproc{}}
+\label{tab:payoff-example}
+\begin{tabular}{lcc}
+\toprule
+ & Approval required (\Dproc) & Direct implementation (\Aproc) \\
+\midrule
+Crisis or persistence & 25 points each & 35 points each \\
+Recovery & 35 points each & 35 points each \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:payoff-example} shows the logic of the treatment. Recovery made an approved \Dproc{} proposal exactly as productive as direct implementation, but not more productive, and \Aproc{} still guaranteed implementation. The question is whether citizens restore approval once it no longer costs them anything in productivity.
+
+\paragraph{Monetary benchmark.} With own earnings as the only objective, a leader proposes $t=20$ and $\rho=20$. If citizens approve whenever acceptance pays more than rejection followed by free riding, this proposal passes under \Dproc{}; during the crisis it pays the leader 44 and each non-leader 24, against 60 and 40 under \Aproc{}. After recovery both rules pay 44 in expectation before the leader draw. The benchmark therefore favors \Aproc{} during the crisis and leaves the vote tied after recovery. Lower transfers and rejected profitable proposals require behavioral explanations.
+
+\paragraph{Incentives.} One round from each block was drawn for payment and converted at EUR~1/24 per point, so the performance bonus was at most EUR~5 on top of a EUR~10 show-up payment.\footnote{Payment chances were therefore 1/10 per Block-1 round and 1/5 per Block-2 round. Paying one round per block keeps early earnings from changing later endowments.} Participants earned EUR~\Sexpr{fmt(payments[["Mean"]])} on average (range \Sexpr{fmt(payments[["Min."]])}--\Sexpr{fmt(payments[["Max."]])}).
+
+\subsection{Blocks, treatment and expectations}
+
+Block 1 opened with a public-service crisis: \enquote{\emph{Parliament has failed to pass a budget for eight months, healthcare waiting times have doubled, and planning for public services has stalled.}} The interface never called either rule democratic or undemocratic; it read \enquote{Group approval required} and \enquote{Decision takes effect directly}. After Block 1, each entire pool learned either that the budget had passed, waiting times were falling and planning had resumed, with the \Dproc{} multiplier raised to 2.50 (recovery), or that the crisis continued at 1.50 (persistence). Participants reported their expected payoff under each rule and the transfer they expected from leaders before the final Block-1 ballot and before the first and final Block-2 ballots. Questions about democratic constraints came only after all paid decisions.
+
+% =============================================================================
+\section{Estimands and estimation}\label{sec:estimands}
+
+The final Block-1 ballot defines endorsement of direct implementation, $A_{i1}=\ind{V_{i,1,10}=\Aproc}$. For citizens with $A_{i1}=1$, reversal is $R_i=\ind{V_{i,2,5}=\Dproc}$ and immediate reversal $R_i^{I}=\ind{V_{i,2,1}=\Dproc}$. The primary estimand is the average effect of structural recovery among Block-1 supporters of direct implementation,
+\begin{equation}
+\tau_R=\mathbb{E}[R_i(1)-R_i(0)\mid A_{i1}=1],
+\end{equation}
+where $R_i(1)$ and $R_i(0)$ are potential outcomes under recovery and persistence. $A_{i1}$ is measured before assignment, so subgroup membership cannot respond to treatment. \Cref{fig:decision-timeline} shows how eligibility, assignment and the two Block-2 outcomes fit together.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\linewidth}{!}{%
+\begin{tikzpicture}[x=1.15cm,y=1cm,
+  choice/.style={draw=black!55,rounded corners=1.5mm,fill=white,align=center,minimum width=2.05cm,minimum height=0.72cm,inner sep=3pt,font=\small},
+  state/.style={draw=black!45,rounded corners=1.5mm,align=center,minimum width=2.35cm,minimum height=0.72cm,inner sep=3pt,font=\small},
+  leaf/.style={align=left,font=\small,inner sep=1pt},
+  flow/.style={-{Latex[length=1.8mm]},thick,draw=black!60},
+  edge/.style={font=\scriptsize,fill=white,inner sep=1pt}]
+\node[font=\small\bfseries,anchor=west] at (0,5.75) {(a) Eligibility and pool assignment};
+\node[font=\scriptsize,text=black!60] at (1.25,5.25) {Block 1, $r=10$};
+\node[font=\scriptsize,text=black!60] at (4.10,5.25) {Eligibility};
+\node[font=\scriptsize,text=black!60] at (7.00,5.25) {Pool assignment (all $g$)};
+\node[font=\scriptsize,text=black!60] at (10.55,5.25) {Block-2 condition};
+\node[choice,fill=LightOrange] (b1vote) at (1.25,4.35) {$V_{i,1,10}$};
+\node[state,fill=LightOrange] (eligible) at (4.10,4.70) {$A_{i1}=1$};
+\node[state,fill=gray!7,text=black!60] (outside) at (4.10,3.70) {$A_{i1}=0$};
+\node[choice,fill=gray!7] (assign) at (7.00,4.70) {$T_g$};
+\node[state,fill=RecoveryGreen!10,text=RecoveryGreen!55!black] (recovery) at (10.55,4.95) {Recovery\\$T_g=1,\ \delta_{g2}=0$};
+\node[state,fill=PersistPurple!8,text=PersistPurple] (persistence) at (10.55,3.95) {Persistence\\$T_g=0,\ \delta_{g2}=1$};
+\draw[flow] (b1vote) -- node[edge,above,sloped,pos=0.48] {$\Aproc$} (eligible);
+\draw[flow] (b1vote) -- node[edge,below,sloped,pos=0.48] {$\Dproc$} (outside);
+\draw[flow] (eligible) -- (assign); \draw[flow] (assign) -- (recovery); \draw[flow] (assign) -- (persistence);
+\node[font=\small\bfseries,anchor=west] at (0,2.80) {(b) Block-2 paths for $A_{i1}=1$ under either $T_g$};
+\node[font=\scriptsize,text=black!60] at (1.25,2.30) {Round 1};
+\node[font=\scriptsize,text=black!60] at (6.05,2.30) {Round 5};
+\node[font=\scriptsize,text=black!60] at (10.90,2.55) {$(R_i^{I},R_i)$};
+\node[choice,fill=LightBlue] (b2first) at (1.25,1.15) {$V_{i,2,1}$};
+\node[choice,fill=LightBlue] (finalupper) at (6.05,1.70) {$V_{i,2,5}$};
+\node[choice,fill=LightBlue] (finallower) at (6.05,0.60) {$V_{i,2,5}$};
+\node[leaf] (dd) at (10.90,2.05) {$\Dproc:\ (1,1)$ maintained {\scriptsize(H3, H4)}};
+\node[leaf] (da) at (10.90,1.35) {$\Aproc:\ (1,0)$ immediate only {\scriptsize(H3)}};
+\node[leaf] (ad) at (10.90,0.65) {$\Dproc:\ (0,1)$ delayed {\scriptsize(H4)}};
+\node[leaf] (aa) at (10.90,-0.05) {$\Aproc:\ (0,0)$ no reversal};
+\draw[flow] (b2first) -- node[edge,above=4pt,pos=0.48,inner sep=2pt] {$\Dproc:\ R_i^{I}=1$} (finalupper);
+\draw[flow] (b2first) -- node[edge,below=4pt,pos=0.48,inner sep=2pt] {$\Aproc:\ R_i^{I}=0$} (finallower);
+\draw[flow] (finalupper) -- node[edge,above] {$\Dproc$} (dd.west);
+\draw[flow] (finalupper) -- node[edge,below] {$\Aproc$} (da.west);
+\draw[flow] (finallower) -- node[edge,above] {$\Dproc$} (ad.west);
+\draw[flow] (finallower) -- node[edge,below] {$\Aproc$} (aa.west);
+\end{tikzpicture}}
+\caption{Eligibility, assignment and reversal. Each pool received one value of $T_g$; the primary analysis follows participants with $A_{i1}=1$.}
+\label{fig:decision-timeline}
+\end{figure}
+
+Treatment was assigned to pools after Block 1. Within each pool size, successive pools filled randomization sets of four with two recovery and two persistence slots in random order, continuing across sessions (\cref{app:randomization}). Inference respects this design in two ways. The primary test is a randomization test of the sharp null of no effect for any eligible citizen: it redraws the pool-level assignment exactly as the software did, including incomplete sets, \Sexpr{fmt(RI_SIMS, 0)} times. The primary estimate is the difference in means among eligible citizens, each weighted equally, with CR2 standard errors clustered by pool and small-sample degrees of freedom; a second specification adds the prespecified indicators for five- and fifteen-person pools.\footnote{Estimation uses the R packages \texttt{estimatr} (CR2 cluster-robust regression and the Lin covariate-adjusted estimator), \texttt{ri2} (randomization inference), \texttt{fixest} (process regressions) and \texttt{modelsummary}. The code is \texttt{analysis/analyze\_experiment.R}.} Secondary analyses weight pools equally, drop five-person pools, adjust for Block-1 measures, and use the share of Block-2 rounds 3--5 ballots for direct implementation and group-level restoration as outcomes. Comparisons between the endogenously chosen rules (H1, H2) are descriptive.
+
+% =============================================================================
+\section{Data}\label{sec:data}
+
+\Sexpr{fmt(N$participants, 0)} participants completed \Sexpr{N$sessions} sessions between \Sexpr{date_text(collection_dates[1])} and \Sexpr{date_text(collection_dates[2])}. They formed \Sexpr{N$pools} matching pools (\Sexpr{N$pools5} of five, \Sexpr{N$pools10} of ten and \Sexpr{N$pools15} of fifteen), of which \Sexpr{N$recovery_pools} were assigned to recovery and \Sexpr{N$persistence_pools} to persistence (\cref{tab:sample}). In the final crisis round, \Sexpr{N$eligible} participants (\Sexpr{pct(N$eligible / N$participants)}\%) voted for direct implementation and form the eligible subgroup: \Sexpr{N$eligible_recovery} under recovery and \Sexpr{N$eligible_persistence} under persistence, in \Sexpr{N$eligible_pools} pools. \Sexpr{if (sum(missing_final$missing) == 0) "No eligible participant is missing a final ballot." else paste0(sum(missing_final$missing), " eligible participants are missing a final ballot.")} \Sexpr{if (all(balance[["p-value"]] > 0.05)) "Block-1 measures are similar across the later conditions" else "Some Block-1 measures differ across the later conditions"} (\cref{tab:balance} in the Appendix).
+
+<<sample-table, results="asis">>=
+cat(table_sample())
+@
+
+% =============================================================================
+\section{Results}\label{sec:results}
+
+\subsection{Authorization under crisis}
+
+During the crisis, \Sexpr{pct(support$r1)}\% of first-round ballots and \Sexpr{pct(support$r10)}\% of final-round ballots supported direct implementation, and groups adopted it in \Sexpr{pct(support$groups_direct_b1)}\% of Block-1 group rounds (\cref{fig:trajectory}). H1 expects support to respond more to payoffs earned under direct implementation and to fall with observed transfers. After a round played under direct implementation, the slope of support on the previous payoff was \Sexpr{fmt(abs(100 * h1$interaction), 2)} percentage points per point \Sexpr{word(h1$interaction, "steeper", "flatter")} ($p \Sexpr{pval(h1$p_interaction)}$), and each point of transfer observed in the previous round \Sexpr{word(h1$transfer, "raised", "lowered")} support by \Sexpr{fmt(abs(100 * h1$transfer), 2)} percentage points ($p \Sexpr{pval(h1$p_transfer)}$; \cref{tab:process} in the Appendix).
+
+<<trajectory, fig.cap="Ballots for direct implementation by round. Block 2 is shaded. Left: participants who voted for direct implementation in the final Block-1 round (the eligible subgroup, 100\\% at round 10 by definition). Right: all others. Lines show the condition each pool later received.">>=
+figure_trajectory()
+@
+
+\subsection{Approval and discretion}
+
+Under the approval rule, non-leaders approved \Sexpr{pct(h2$approval_rate)}\% of proposals, and \Sexpr{pct(h2$passed)}\% of proposals passed. \Sexpr{if (h2$slope < 0) "As H2 expects, approval fell" else "Contrary to H2, approval did not fall"} with the proposed transfer: each additional transfer point changed the probability of approval by \Sexpr{fmt(100 * h2$slope, 1)} percentage points ($p \Sexpr{pval(h2$p_slope)}$; \cref{fig:approval}). Leaders proposed transfers of \Sexpr{fmt(h2$mean_D, 1)} points on average under \Dproc{} and \Sexpr{fmt(h2$mean_A, 1)} under \Aproc{}; within rounds, direct implementation was associated with transfers \Sexpr{fmt(abs(h2$gap), 1)} points \Sexpr{word(h2$gap, "larger", "smaller")} ($p \Sexpr{pval(h2$p_gap)}$) and a \Sexpr{pct(abs(h2$any_gap))}-point \Sexpr{word(h2$any_gap, "higher", "lower")} probability of any transfer.
+
+<<approval, fig.cap="Approval votes by proposed transfer, among non-leaders under the approval rule. Point size shows the number of ballots.", fig.height=2.8, out.width="0.8\\linewidth">>=
+figure_approval()
+@
+
+\subsection{Structural recovery and reversal}
+
+\Cref{tab:main} reports the main results. Among Block-1 supporters of direct implementation, \Sexpr{pct(rate("Final", "persistence"))}\% voted for approval in the final Block-2 round under persistence and \Sexpr{pct(rate("Final", "recovery"))}\% under recovery (\cref{fig:rates}). The estimated effect of recovery is \Sexpr{pct(tau)} percentage points (95\% CI \Sexpr{pct(ci_final[1])} to \Sexpr{pct(ci_final[2])}), with randomization $p \Sexpr{pval(p_ri_final)}$. Adjusting for pool size gives \Sexpr{pct(coef_of(main_models[["Final, sizes"]], "recovery"))} points. The immediate effect, in the first round after the change, is \Sexpr{pct(tau_I)} points (95\% CI \Sexpr{pct(ci_immediate[1])} to \Sexpr{pct(ci_immediate[2])}; randomization $p \Sexpr{pval(p_ri_immediate)}$). \Sexpr{if (tau > tau_I) "The effect grew with experience of the new environment." else "The effect did not grow with experience of the new environment."} \Cref{tab:paths} in the Appendix decomposes the two ballots into maintained, immediate-only and delayed restoration.
+
+<<main-table, results="asis">>=
+cat(table_main())
+@
+
+<<rates, fig.cap="Share of eligible participants voting to restore approval, by condition, with 95\\% confidence intervals clustered by matching pool.", fig.height=2.8, out.width="0.8\\linewidth">>=
+figure_rates()
+@
+
+\subsection{Robustness and mechanisms}
+
+The estimate is \Sexpr{pct(robust_est("Pool weights"))} points with equal pool weights, \Sexpr{pct(robust_est("No 5-person pools"))} points without five-person pools and \Sexpr{pct(robust_est("Covariates"))} points with Block-1 covariates (\cref{tab:robustness}). Recovery changed the share of Block-2 rounds 3--5 ballots for direct implementation by \Sexpr{pct(robust_est("Rounds 3-5 direct"))} points, and the share of round-5 groups choosing approval by \Sexpr{pct(group_effect$estimate)} points ($p \Sexpr{pval(group_effect$p.value)}$). \Sexpr{if (checks$p_change < 0.05 && checks$change_recovery > checks$change_persistence) "Participants registered the change" else "Participants' perception of the change was weak"}: on a five-point scale, recovery participants rated Block-2 conditions at \Sexpr{fmt(checks$change_recovery)} relative to Block 1 and persistence participants at \Sexpr{fmt(checks$change_persistence)} ($p \Sexpr{pval(checks$p_change)}$). Recovery also shifted the expected payoff of the approval rule relative to direct implementation by \Sexpr{fmt(checks$expectation_shift, 1)} points ($p \Sexpr{pval(checks$p_expectation)}$).
+
+% =============================================================================
+\section{Conclusion}
+
+A decision can be democratically authorized while weakening the democratic constraints that govern what happens next. In our experiment, citizens used one democratic decision to weaken their control over a subsequent one, and could later vote to take it back. Our prespecified decision rule required a positive and statistically distinguishable recovery effect on the final-round vote among Block-1 supporters of direct implementation. \Sexpr{if (decision_rule_met) paste0("That condition is met: removing the material rationale for weaker constraints led ", pct(tau), " percentage points more of these citizens to restore approval. ", if (kept_share > 0.5) "Yet most of them did not, even though approval no longer cost them anything in productivity. Once surrendered, a democratic constraint was only partly reclaimed." else "Most of them took the constraint back once approval no longer cost them anything in productivity.") else "That condition is not met. Removing the material rationale for weaker constraints did not reliably lead citizens to restore the approval right they had surrendered."} The comparison identifies the effect of the recovery package as a whole; it does not separate improved conditions from the changed production rate.
+
+\FloatBarrier
+\printbibliography
+
+% =============================================================================
+\clearpage
+\appendix
+\renewcommand{\thefigure}{A\arabic{figure}}
+\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{figure}{0}
+\setcounter{table}{0}
+\section*{Appendix}
+\addcontentsline{toc}{section}{Appendix}
+
+\section{Laboratory procedures}\label{app:procedures}
+
+\paragraph{Recruitment and setting.} Adults registered for UTU Choice Lab (Department of Economics, University of Turku) through the UTU RPP/TOKA system, which handled recruitment and attendance separately from the experiment. The laboratory has 24 regular seats and one accessible seat. Seats were assigned by a random draw of numbered slips at the door. Participants waited outside and entered together five minutes after the scheduled start; nobody entered later. A narrated welcome in Finnish presented the rules: no talking, phones off, questions by raised hand.
+
+\paragraph{Session formation.} The researcher fixed a consenting roster of 5, 10, 15 or 20 before paid play. \Cref{tab:attendance-pools} shows how attendance mapped into pools. Surplus attendees were released with compensation. No participant entered or changed pools after paid play began.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Session formation from the completed laboratory roster}
+\label{tab:attendance-pools}
+\begin{tabular}{rcrrr}
+\toprule
+People who arrive & Matching pools & Five-person groups per round & Participate & Released \\
+\midrule
+21--25 & $10+10$ & $2+2=4$ & 20 & 1--5 \\
+20 & $10+10$ & $2+2=4$ & 20 & 0 \\
+16--19 & $15$ & 3 & 15 & 1--4 \\
+15 & $15$ & 3 & 15 & 0 \\
+11--14 & $10$ & 2 & 10 & 1--4 \\
+10 & $10$ & 2 & 10 & 0 \\
+6--9 & $5$ & 1 & 5 & 1--4 \\
+5 & $5$ & 1 & 5 & 0 \\
+Fewer than 5 & --- & --- & 0 & All \\
+\bottomrule
+\end{tabular}
+\begin{minipage}{0.96\textwidth}
+\footnotesize\textit{Notes:} Ten- and fifteen-person pools formed two or three temporary five-person groups per round. At 20 participants, two ten-person pools each formed two groups. Five-person pools kept the same membership.
+\end{minipage}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.9\linewidth}{!}{%
+\begin{tikzpicture}[font=\small,>=Latex,
+  person/.style={circle,draw,minimum size=7.2mm,inner sep=0pt,font=\scriptsize\bfseries},
+  groupone/.style={person,draw=DemBlue,fill=DemBlue!22},
+  grouptwo/.style={person,draw=ExecOrange,fill=ExecOrange!22},
+  poolbox/.style={draw=DemBlue!75!black,dashed,rounded corners=2mm,line width=0.8pt,inner sep=4.5mm},
+  flow/.style={-{Latex[length=2.2mm]},line width=0.8pt,draw=DemBlue!85!black}]
+\node[font=\bfseries] at (2.65,3.70) {One round};
+\foreach \lab [count=\k from 0] in {1,2,3,4,5} {\node[groupone] (firsta\lab) at ({1.05+0.80*\k},2.55) {$p_{\lab}$};}
+\foreach \lab [count=\k from 0] in {6,7,8,9,10} {\node[grouptwo] (firstb\lab) at ({1.05+0.80*\k},1.25) {$p_{\lab}$};}
+\node[poolbox,fit=(firsta1)(firsta5)(firstb6)(firstb10)] (firstpool) {};
+\node[font=\small\bfseries,text=DemBlue,anchor=north] at ($(firstpool.south)+(0,-0.10)$) {matching pool $g$};
+\node[font=\bfseries] at (10.15,3.70) {Next round};
+\foreach \lab [count=\k from 0] in {1,3,6,8,10} {\node[groupone] (nexta\lab) at ({8.55+0.80*\k},2.55) {$p_{\lab}$};}
+\foreach \lab [count=\k from 0] in {2,4,5,7,9} {\node[grouptwo] (nextb\lab) at ({8.55+0.80*\k},1.25) {$p_{\lab}$};}
+\node[poolbox,fit=(nexta1)(nexta10)(nextb2)(nextb9)] (nextpool) {};
+\node[font=\small\bfseries,text=DemBlue,anchor=north] at ($(nextpool.south)+(0,-0.10)$) {same matching pool $g$};
+\draw[flow] (firstpool.east) -- node[above=3pt,font=\scriptsize\bfseries]{reshuffle} (nextpool.west);
+\end{tikzpicture}}
+\caption{Anonymous rematching within a ten-person matching pool. Recovery or persistence applied to the whole pool.}
+\label{fig:pool-rematching}
+\end{figure}
+
+\paragraph{Timing.} Strategic screens showed a 90-second countdown and then a reminder to choose and click Next; the page stayed open and no answer was ever generated. Of \Sexpr{fmt(decisions, 0)} strategic decisions, \Sexpr{delayed} (\Sexpr{pct(delayed / decisions, 2)}\%) took longer than 90 seconds. The researcher monitored progress and helped delayed participants.
+
+\paragraph{Payment.} The final screen showed each participant's earnings and an eight-character payment code, which they copied onto their seat slip or photographed. The researcher paid by MobilePay at a desk outside the room, using a temporary list of codes and amounts that never contained names; the list was deleted after reconciliation.
+
+\paragraph{Pre-test.} The first ten-person session offered six optional usability questions after all outcome and background questions and before debriefing. Answers were pooled without study codes or links to experimental records, and the option was then switched off.
+
+\paragraph{Ethics and data.} Before practice, oTree presented study-specific information and recorded consent. The research question was explained in the debriefing, after all paid decisions, because advance disclosure could influence the institutional ballot; all rules, payments, risks and the right to stop were disclosed beforehand. oTree ran on University of Turku servers in Finland. Exports use pseudonymous codes and are stored on UTU storage with restricted access.
+
+\section{Randomization and balance}\label{app:randomization}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  allocation/.style={rounded corners=1mm,align=center,text width=1.85cm,minimum height=0.72cm,inner sep=3pt,font=\scriptsize},
+  rec/.style={allocation,draw=RecoveryGreen!75!black,fill=RecoveryGreen!14},
+  per/.style={allocation,draw=PersistPurple!75!black,fill=PersistPurple!10},
+  setbox/.style={draw=black!35,dashed,rounded corners=1.5mm,inner sep=1mm},
+  flow/.style={-{Latex[length=1.8mm]},draw=black!55,thick}]
+\node[font=\small\bfseries] at (5.70,4.00) {Successive pools within each size};
+\foreach \x/\lab in {2.25/1,4.55/2,6.85/3,9.15/4} {\node[font=\scriptsize] at (\x,3.50) {Pool \lab};}
+\node[font=\small,anchor=east] at (0.95,2.65) {5-person pools};
+\node[rec] (fiveone) at (2.25,2.65) {Recovery\\$T_g=1$}; \node[per] at (4.55,2.65) {Persistence\\$T_g=0$};
+\node[per] at (6.85,2.65) {Persistence\\$T_g=0$}; \node[rec] (fivefour) at (9.15,2.65) {Recovery\\$T_g=1$};
+\node[setbox,fit=(fiveone)(fivefour)] (fiveset) {};
+\node[font=\small,anchor=east] at (0.95,1.40) {10-person pools};
+\node[rec] (tenone) at (2.25,1.40) {Recovery\\$T_g=1$}; \node[rec] at (4.55,1.40) {Recovery\\$T_g=1$};
+\node[per] at (6.85,1.40) {Persistence\\$T_g=0$}; \node[per] (tenfour) at (9.15,1.40) {Persistence\\$T_g=0$};
+\node[setbox,fit=(tenone)(tenfour)] (tenset) {};
+\node[font=\small,anchor=east] at (0.95,0.15) {15-person pools};
+\node[per] (fifteenone) at (2.25,0.15) {Persistence\\$T_g=0$}; \node[rec] at (4.55,0.15) {Recovery\\$T_g=1$};
+\node[per] at (6.85,0.15) {Persistence\\$T_g=0$}; \node[rec] (fifteenfour) at (9.15,0.15) {Recovery\\$T_g=1$};
+\node[setbox,fit=(fifteenone)(fifteenfour)] (fifteenset) {};
+\foreach \row in {fiveset,tenset,fifteenset} {\draw[flow] (\row.east) -- ++(0.65,0) node[right,font=\scriptsize,align=left] {Next set\\new random order};}
+\end{tikzpicture}
+\caption{Treatment balancing by matching-pool size (orders illustrative). Each completed set of four pools holds two recovery and two persistence assignments; an incomplete final set keeps its randomly drawn prefix.}
+\label{fig:treatment-allocation}
+\end{figure}
+
+The software stored each pool's set and position, concealed unused assignments, and reused the recorded allocation after an interruption. The realized data contain \Sexpr{N$sets} randomization sets.
+
+<<balance-table, results="asis">>=
+cat(table_balance())
+@
+
+<<ri-figure, fig.cap="Randomization distribution of the recovery effect on final-round restoration under the sharp null, with the observed estimate.", fig.height=2.6, out.width="0.75\\linewidth">>=
+figure_ri()
+@
+
+\section{Participant interface}\label{app:interface}
+
+\begin{figure}[H]
+\centering
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fbox{\includegraphics[width=0.9\linewidth]{interface_decision_reminder.png}}}
+\caption{Choosing whether the leader's proposal requires approval, with the 90-second reminder.}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.49\textwidth}\centering\textbf{(a) Leader proposal}\par\smallskip
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fbox{\includegraphics[width=0.97\linewidth]{interface_leader_allocation.jpg}}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\centering\textbf{(b) Citizen approval}\par\smallskip
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fbox{\includegraphics[width=0.97\linewidth]{interface_individual_allocation.jpg}}}
+\end{minipage}
+
+\vspace{0.8em}
+\textbf{(c) Round feedback}\par\smallskip
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fbox{\includegraphics[width=0.85\linewidth]{interface_round_result.jpg}}}
+\caption{Proposal, approval, and round feedback. Entered amounts are illustrative.}
+\end{figure}
+
+\section{Additional results}\label{app:results}
+
+<<process-table, results="asis">>=
+cat(table_process())
+@
+
+<<robustness-table, results="asis">>=
+cat(table_robustness())
+@
+
+<<paths-table, results="asis">>=
+cat(table_paths())
+@
+
+\section{Design sensitivity before data collection}\label{app:power}
+
+Before data collection we simulated the power of the primary randomization test, reproducing pool-level assignment, the eligible subgroup and the final-round outcome. Power depends on the eligible share, the reversal rate under persistence and the intrapool correlation. \Cref{fig:power-curves,tab:power} report these planning calculations; they are not estimates from participants. In the ten-person reference design, a 20-point effect required about \Sexpr{fmt(participants_for_20pp, 0)} completions for 80\% power.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{power_simulation_curves.pdf}
+\caption{Simulated power as the completed sample increases (ten-person pools, four-pool randomization sets). Code: \texttt{analysis/power\_simulation.R}.}
+\label{fig:power-curves}
+\end{figure}
+
+<<power-table, results="asis">>=
+cat(table_power())
+@
+
+\end{document}

@@ -1,0 +1,50 @@
+% Shared definitions for the printed lab materials.
+% Each document \input's this file after \documentclass and before \begin{document}.
+% Change a fact here once (fee, room, study name) and rebuild with lab_materials/build_all.command.
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[scaled=1]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{graphicx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc,arrows.meta,positioning}
+\usepackage{array,tabularx,booktabs}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../shared/}}
+
+% University of Turku colours (same values as the ethics documents).
+\definecolor{UTUBlue}{HTML}{005F86}
+\definecolor{UTULight}{HTML}{EAF3F7}
+\definecolor{UTUDark}{HTML}{263746}
+\definecolor{SoftGray}{HTML}{F3F5F6}
+\definecolor{WarnGold}{HTML}{F6E8B1}
+\definecolor{AlertRed}{HTML}{A8322D}
+
+% Logo. Replace shared/utu_logo.pdf with the Finnish "Turun yliopisto"
+% version from the UTU brand bank and every document picks it up.
+\newcommand{\UTULogo}[1][14mm]{\includegraphics[height=#1]{utu_logo.pdf}}
+
+% Facts used across documents.
+\newcommand{\LabName}{UTU Choice Lab}
+\newcommand{\LabNameFI}{UTU Choice Lab -päätöksentekolaboratorio}
+\newcommand{\LabAddress}{Rehtorinpellonkatu 3, Turku}
+\newcommand{\LabRoom}{LS31}
+\newcommand{\LabFloorFI}{3.~kerros}
+\newcommand{\LabDeptFI}{Taloustieteen laitos, Turun kauppakorkeakoulu}
+\newcommand{\LabWeb}{choicelab.utu.fi}
+\newcommand{\StudyNameFI}{Ryhmäpäätökset ja julkisten palvelujen järjestäminen}
+\newcommand{\StudyNameEN}{Group decisions and the provision of public services}
+\newcommand{\FeeEUR}{10}
+\newcommand{\BonusEUR}{5}
+\newcommand{\MaxEUR}{15}
+\newcommand{\NumComputers}{25}
+\newcommand{\MaxRoster}{20}
+\newcommand{\StudyPI}{Janne Tukiainen}
+\newcommand{\StudyPIEmail}{janne.tukiainen@utu.fi}
+\newcommand{\StudyPIPhone}{+358 50 308 3620}
+\newcommand{\LabEmail}{choicelab@utu.fi}

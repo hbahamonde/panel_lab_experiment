@@ -122,3 +122,31 @@ Use dummy answers on Render. Its test data are disposable. Do not include
 
 **The macOS `start_otree_dev.command` launcher deletes its working local
 database every time. Use it only for development, never data collection.**
+
+## 8. Lab materials and end of session
+
+`lab_materials/` holds the researcher protocol and session log, seat slips,
+signs, the narrated Finnish projector welcome, and the TOKA invitation. See
+`lab_materials/README.md`.
+
+When everyone is on the final page, double-click `end_session.command`. It logs
+in to `tutkimus1.otree.choicelab.utu.fi` (the first run asks once for the oTree
+admin password), takes today's session, saves its export to `data/` and the
+code-and-amount payment list to `payments/`. Both folders are git-ignored here.
+`data/` is a separate git repository, one commit per session, pushed to the
+private UTU archive `gitlab.utu.fi/hibano/panel_lab_data`, never to GitHub.
+Delete the payment list after reconciliation.
+
+## 9. Analysis and results paper
+
+Double-click `build_paper.command` to rebuild
+`paper/Undemocratic_Reversals_Results.pdf` from every session in `data/`. knitr
+runs `analysis/analyze_experiment.R` inside
+`paper/Undemocratic_Reversals_Results.Rnw`, so every number, table and figure in
+the paper comes from the data. The analysis uses standard R packages
+(`estimatr`, `ri2`, `fixest`, `modelsummary`, `ggplot2`); the build installs any
+that are missing.
+
+Until real sessions exist, the paper is built from
+`analysis/simulated_data/`: sessions played by oTree bots with invented
+behavior. Every page then says SIMULATED DATA. See `analysis/README.md`.
